@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walkthroughs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EC;
+    --panel: #FFFFFF;
+    --ink: #22261F;
+    --ink-soft: #5A5F52;
+    --navy: #263B36;
+    --navy-deep: #1A2B27;
+    --gold: #B8873A;
+    --gold-soft: #EFE1C8;
+    --sage: #7C8B6F;
+    --line: #DAD4C4;
+    --danger: #A8452F;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 18px 16px;
+  }
+  .topbar h1 {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin: 0 0 2px;
+    letter-spacing: 0.2px;
+  }
+  .topbar p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #C9D4CE;
+  }
+  .gear-btn {
+    margin-top: 8px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    font-size: 0.74rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .observer-section {
+    background: var(--gold-soft);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px 12px;
+  }
+  .observer-section .observer-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #6B5427;
+    display: block;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  #observer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .observer-chip {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .observer-chip.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .observer-hint {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+  }
+
+  .list-status {
+    padding: 30px 20px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .roster-setup {
+    display: none;
+    padding: 14px 18px;
+    background: #F1EEE3;
+    border-bottom: 1px solid var(--line);
+  }
+  .roster-setup.open { display: block; }
+  .roster-setup label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .roster-setup textarea {
+    min-height: 70px;
+    font-size: 0.78rem;
+    font-family: 'Source Code Pro', monospace;
+  }
+  .roster-setup-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .load-btn {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  #roster-status { font-size: 0.78rem; }
+
+  /* Mode toggle (for your comparison, not part of the real tool) */
+  .demo-toggle {
+    background: var(--gold-soft);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.78rem;
+  }
+  .demo-toggle span.label {
+    color: #6B5427;
+    font-weight: 600;
+  }
+  .demo-toggle .switch {
+    display: flex;
+    background: #fff;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    padding: 2px;
+  }
+  .demo-toggle button {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-family: inherit;
+  }
+  .demo-toggle button.active {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab.active {
+    color: var(--navy);
+    border-bottom: 2px solid var(--gold);
+  }
+
+  /* Search */
+  .search-wrap {
+    padding: 12px 16px 8px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #FBFAF6;
+  }
+  .search-wrap input:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  /* List area */
+  .list-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0 90px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .row:active { background: var(--gold-soft); }
+  .row .who { display: flex; flex-direction: column; }
+  .row .name { font-weight: 600; font-size: 0.94rem; }
+  .row .meta { font-size: 0.78rem; color: var(--ink-soft); margin-top: 1px; }
+  .row .room-badge {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--navy);
+    background: #EDEEE7;
+    padding: 3px 9px;
+    border-radius: 6px;
+    min-width: 34px;
+    text-align: center;
+  }
+
+  /* Dept groups */
+  .dept-group summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 18px;
+    background: #F1EEE3;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: var(--navy-deep);
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+  }
+  .dept-group summary::-webkit-details-marker { display: none; }
+  .dept-group summary .count {
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+  }
+  .dept-group summary .chevron { transition: transform 0.15s ease; font-size: 0.8rem; }
+  .dept-group[open] summary .chevron { transform: rotate(90deg); }
+
+  /* Alpha strip for name tab */
+  .alpha-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 0 16px 8px;
+  }
+  .alpha-strip button {
+    border: none;
+    background: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    padding: 3px 5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .alpha-strip button:hover { color: var(--navy); }
+
+  /* Inline form panel */
+  .inline-form {
+    border-top: 3px solid var(--gold);
+    background: #FBFAF6;
+    padding: 16px 18px 20px;
+    animation: slideDown 0.18s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Separate screen */
+  .screen {
+    position: absolute;
+    inset: 0;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    z-index: 5;
+  }
+  .screen.open { transform: translateX(0); }
+  .screen-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .screen-header .who-info { display: flex; flex-direction: column; }
+  .screen-header .name { font-family: 'Archivo', sans-serif; font-weight: 700; font-size: 1.02rem; }
+  .screen-header .meta { font-size: 0.78rem; color: #C9D4CE; }
+  .screen-body { flex: 1; overflow-y: auto; padding: 18px; }
+
+  /* Form fields (shared) */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+    color: var(--navy-deep);
+  }
+  .field .hint { font-size: 0.76rem; color: var(--ink-soft); margin-top: 3px; }
+  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: #fff;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .chip.selected {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+  }
+  .lookfor-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+  }
+  .lookfor-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--navy); }
+  .lookfor-item.disabled { opacity: 0.55; cursor: not-allowed; }
+  .lookfor-item.disabled input { cursor: not-allowed; }
+  .lookfor-item .na-note { display: none; font-size: 0.78rem; color: var(--muted, #6b6b6b); font-style: italic; }
+  .lookfor-item.disabled .na-note { display: inline; }
+  .req-mark { color: #b3261e; font-weight: 600; font-size: 0.8rem; }
+  textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    min-height: 80px;
+    resize: vertical;
+    background: #fff;
+  }
+  textarea:focus, .field input[type=text]:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .submit-btn {
+    width: 100%;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 0.92rem;
+    font-family: 'Archivo', sans-serif;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .submit-btn:active { background: var(--navy-deep); }
+
+  .confirm-toast {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    background: var(--navy-deep);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 0.86rem;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    z-index: 20;
+  }
+  .confirm-toast.show { display: flex; animation: slideDown 0.2s ease; }
+  .confirm-toast .dot { width: 8px; height: 8px; border-radius: 50%; background: #7FBF8E; flex-shrink: 0; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <div class="topbar">
+    <h1>Walkthroughs</h1>
+    <p id="topbar-sub">Reynolds High — Fall term</p>
+    <button class="gear-btn" onclick="toggleRosterSetup()" title="Load roster">⚙ Roster setup</button>
+  </div>
+
+  <div class="observer-section">
+    <span class="observer-label">Who's observing?</span>
+    <div id="observer-bar"></div>
+  </div>
+
+  <div class="roster-setup" id="roster-setup">
+    <label for="roster-paste">Paste roster (one teacher per line): <strong>Last, First, Dept, Room, Email</strong></label>
+    <textarea id="roster-paste" placeholder="Alvarez	Maria	Culinary Arts & Hospitality	214	malvarez@example.edu"></textarea>
+    <div class="roster-setup-actions">
+      <button class="load-btn" onclick="loadRosterFromTextarea()">Save roster</button>
+      <span id="roster-status"></span>
+    </div>
+  </div>
+
+  <div class="demo-toggle">
+    <span class="label">Compare: after picking a teacher —</span>
+    <div class="switch">
+      <button class="active" data-mode="inline" onclick="setMode('inline')">Inline</button>
+      <button data-mode="screen" onclick="setMode('screen')">Separate screen</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="room" onclick="setTab('room')">Room</button>
+    <button class="tab" data-tab="dept" onclick="setTab('dept')">Department</button>
+    <button class="tab" data-tab="name" onclick="setTab('name')">Name</button>
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Search this list…" oninput="renderList()">
+  </div>
+
+  <div class="list-area" id="list-area"></div>
+
+  <!-- Separate-screen mode panel -->
+  <div class="screen" id="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="closeScreen()">←</button>
+      <div class="who-info">
+        <div class="name" id="screen-name">—</div>
+        <div class="meta" id="screen-meta">—</div>
+      </div>
+    </div>
+    <div class="screen-body" id="screen-body"></div>
+  </div>
+
+  <div class="confirm-toast" id="toast"><span class="dot"></span> <span id="toast-text"></span></div>
+
+</div>
+
+
+<script>
+/* ===== PREVIEW STAND-IN (not part of the real tool) ===== */
+(function () {
+  const FAKE_ROSTER = [
+    { last: 'Alvarez',  first: 'Maria',  dept: 'Culinary Arts',  room: '214', email: 'm.alvarez@example.org' },
+    { last: 'Bell',     first: 'Tomas',  dept: 'Science',        room: '108', email: 't.bell@example.org' },
+    { last: 'Chen',     first: 'Priya',  dept: 'Science',        room: '110', email: 'p.chen@example.org' },
+    { last: 'Delgado',  first: 'Ruth',   dept: 'Math',           room: '204', email: 'r.delgado@example.org' },
+    { last: 'Grant',    first: 'Wilbur', dept: 'English',        room: '301', email: 'w.grant@example.org' },
+    { last: 'Ionescu',  first: 'Bogdan', dept: 'CTE',            room: '150', email: 'b.ionescu@example.org' },
+    { last: 'Lopez',    first: 'Elena',  dept: 'Social Studies', room: '220', email: 'e.lopez@example.org' },
+    { last: 'Quinn',    first: 'Sam',    dept: 'English',        room: '303', email: 's.quinn@example.org' }
+  ];
+  const FAKE_OBSERVERS = ['Observer One', 'Observer Two', 'Observer Three'];
+
+  // Minimal stand-ins for the Google services buildEmailBody() uses.
+  const Utilities = { formatDate: function (d) {
+    return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) +
+      ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  } };
+  const Session = { getScriptTimeZone: function () { return 'America/Los_Angeles'; } };
+  // Fake Sheet + mail: capture what WOULD be written/sent instead of doing it.
+  const HEADERS = ['Timestamp','Observer','Teacher Name','Teacher Email','Dept','Room','Segment','Learning Targets Posted/Visible','Warm Up/First Five','Students Reading','Students Writing','Students Speaking','Students Reflecting','Lesson is Chunked','Exit Activity','Power Lesson Presented','Engagement','Teacher Notes','Internal Notes'];
+  let lastRow = null, lastMail = null;
+  const SpreadsheetApp = { getActiveSpreadsheet: function () { return { getSheetByName: function () {
+    return { appendRow: function (r) { lastRow = r; } }; } }; } };
+  const MailApp = { sendEmail: function (m) { lastMail = m; } };
+
+  /* ---- REAL email code, copied from Code.gs by build-preview.js ---- */
+  var LOOK_FORS = [
+  'Learning Targets Posted/Visible',
+  'Warm Up/First Five',
+  'Students Reading',
+  'Students Writing',
+  'Students Speaking',
+  'Students Reflecting',
+  'Lesson is Chunked',
+  'Exit Activity',
+  'Power Lesson Presented'
+];
+
+/**
+ * Look-fors that only make sense at a certain point in the class. For a
+ * walkthrough done at any other point, the Sheet records "N/A" (not "No") and
+ * the email shows "n/a", so percentages are only calculated from walkthroughs
+ * where the look-for could actually have been seen.
+ * Look-fors NOT listed here apply to every walkthrough.
+ * Must stay in sync with `lookForRules` in Index.html.
+ * Values must match the "Observed during" choices exactly: Beginning, Middle, End.
+ */
+var LOOK_FOR_RULES = {
+  'Warm Up/First Five': ['Beginning'],
+  'Exit Activity': ['End']
+};
+
+/** True if this look-for is counted for a walkthrough done at this point in the class. */
+function isApplicable_(lookFor, segment) {
+  var allowed = LOOK_FOR_RULES[lookFor];
+  return !allowed || allowed.indexOf(segment) !== -1;
+}
+
+/**
+ * Reads the "Observers" tab (Column A, one name per row, header in row 1).
+ * Edit this tab directly in the Sheet to add/remove/rename observers — same
+ * as how the Roster tab is edited directly.
+ */
+function getObservers() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Observers');
+  if (!sheet) return [];
+
+  var data = sheet.getDataRange().getValues();
+  if (data.length < 2) return [];
+
+  return data.slice(1)
+    .map(function (row) { return String(row[0] || '').trim(); })
+    .filter(function (name) { return name.length > 0; });
+}
+
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Walkthroughs')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * Called from the page itself via google.script.run — this is what the
+ * "Log walkthrough & email..." button triggers. Because it runs as part of
+ * the same page load (not a separate web request), it isn't blocked by the
+ * district-account login restriction the way the old fetch() call was.
+ */
+function logWalkthrough(data) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Walkthroughs');
+    if (!sheet) {
+      throw new Error('No sheet tab named "Walkthroughs" was found.');
+    }
+
+    // "Observed during" (Beginning / Middle / End) is required, because some
+    // look-fors only count at certain points in the class.
+    if (['Beginning', 'Middle', 'End'].indexOf(data.segment) === -1) {
+      throw new Error('Choose when in the class the walkthrough happened (Beginning, Middle or End).');
+    }
+
+    var timestamp = new Date();
+    var lookForsMap = data.lookForsMap || {};
+
+    // One column per look-for: Yes / No, or N/A when the look-for doesn't apply
+    // at this point in the class (see LOOK_FOR_RULES). Keeping N/A separate from
+    // No is what lets percentages ignore walkthroughs where it couldn't be seen.
+    var lookForValues = LOOK_FORS.map(function (lf) {
+      if (!isApplicable_(lf, data.segment)) return 'N/A';
+      return lookForsMap[lf] ? 'Yes' : 'No';
+    });
+
+    var row = [
+      timestamp,
+      data.observer || '',
+      data.teacherName || '',
+      data.teacherEmail || '',
+      data.dept || '',
+      data.room || '',
+      data.segment || ''
+    ].concat(lookForValues, [
+      data.engagement || '',
+      data.teacherNotes || '',
+      data.internalNotes || ''
+    ]);
+
+    sheet.appendRow(row);
+
+    if (data.teacherEmail) {
+      var subject = 'Walkthrough Summary — ' +
+        Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'MMM d, yyyy');
+      var body = buildEmailBody(data, timestamp);
+
+      MailApp.sendEmail({
+        to: data.teacherEmail,
+        subject: subject,
+        body: body
+      });
+    }
+
+    return { status: 'success' };
+
+  } catch (err) {
+    return { status: 'error', message: err.toString() };
+  }
+}
+
+function buildEmailBody(data, timestamp) {
+  var lines = [];
+  var firstName = (data.teacherName || '').split(' ')[0];
+
+  lines.push('Hi ' + firstName + ',');
+  lines.push('');
+  lines.push(
+    'This walkthrough was completed by ' + (data.observer || 'a member of the admin team') +
+    ' in your classroom (Room ' + (data.room || '—') + ') on ' +
+    Utilities.formatDate(timestamp, Session.getScriptTimeZone(), "MMMM d, yyyy 'at' h:mm a") + '.'
+  );
+  lines.push('');
+
+  if (data.segment) {
+    lines.push('Observed during: ' + data.segment + ' of class');
+    lines.push('');
+  }
+
+  var map = data.lookForsMap || {};
+
+  // One line per look-for: [x] seen, [ ] not seen, or [n/a] when it only counts
+  // at a different point in the class (so an empty box never reads as a miss).
+  var item = function (lookFor, label, indent) {
+    var prefix = indent || '';
+    if (!isApplicable_(lookFor, data.segment)) {
+      var when = LOOK_FOR_RULES[lookFor].join(' or ').toLowerCase();
+      return prefix + '[n/a] ' + label + ' (counted only at the ' + when + ' of class)';
+    }
+    return prefix + (map[lookFor] ? '[x] ' : '[ ] ') + label;
+  };
+
+  lines.push('Look-fors:');
+  lines.push(item('Learning Targets Posted/Visible', 'Learning Targets Posted/Visible'));
+  lines.push(item('Warm Up/First Five', 'Warm Up/First Five'));
+  lines.push(item('Lesson is Chunked', 'Lesson is Chunked'));
+  lines.push(item('Exit Activity', 'Exit Activity'));
+  lines.push(item('Power Lesson Presented', 'Power Lesson Presented'));
+  lines.push('');
+  lines.push('Students observed:');
+  lines.push(item('Students Reading', 'Reading', '    '));
+  lines.push(item('Students Writing', 'Writing', '    '));
+  lines.push(item('Students Speaking', 'Speaking', '    '));
+  lines.push(item('Students Reflecting', 'Reflecting', '    '));
+  lines.push('');
+
+  lines.push('Overall engagement level: ' + (data.engagement || 'Not noted'));
+  lines.push('');
+
+  if (data.teacherNotes) {
+    lines.push('Notes:');
+    lines.push(data.teacherNotes);
+    lines.push('');
+  }
+
+  lines.push('Thanks for the great work in your classroom.');
+
+  return lines.join('\n');
+}
+
+  /* ---- end real email code ---- */
+
+  function showEmail(data) {
+    const res = logWalkthrough(data);   // the REAL server function, with fake Sheet/mail
+    if (res.status !== 'success') throw new Error(res.message);
+    const subject = lastMail ? lastMail.subject : 'Walkthrough Summary';
+    const body = lastMail ? lastMail.body : '(no teacher email, so no email would be sent)';
+    const rowText = HEADERS.map(function (h, i) { return h + ': ' + (lastRow[i] instanceof Date ? lastRow[i].toISOString() : lastRow[i]); }).join('\n');
+    let box = document.getElementById('preview-email-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'preview-email-box';
+      box.style.cssText = 'position:fixed;right:12px;bottom:12px;width:min(440px,92vw);max-height:70vh;' +
+        'overflow:auto;background:#fff;border:2px solid #B8873A;border-radius:10px;padding:12px 14px;' +
+        'box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9999;font:13px/1.45 ui-monospace,Menlo,monospace;';
+      document.body.appendChild(box);
+    }
+    const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    box.innerHTML =
+      '<div style="font:700 12px sans-serif;color:#6B5427;margin-bottom:6px">' +
+      'PREVIEW ONLY &mdash; email to ' + esc(data.teacherEmail) + ' <button onclick="this.parentNode.parentNode.remove()" ' +
+      'style="float:right">close</button></div>' +
+      '<div style="font:600 12px sans-serif;margin-bottom:6px">Subject: ' + esc(subject) + '</div>' +
+      '<pre style="white-space:pre-wrap;margin:0">' + esc(body) + '</pre>' +
+      '<details style="margin-top:8px;font:12px sans-serif"><summary>Row that would be added to the Sheet</summary>' +
+      '<pre style="white-space:pre-wrap;font:11px ui-monospace,monospace">' + esc(rowText) + '</pre></details>';
+  }
+
+  const handlers = {
+    getRoster: function () { return FAKE_ROSTER; },
+    getObservers: function () { return FAKE_OBSERVERS; },
+    saveRoster: function (r) { return { status: 'success', count: r.length }; },
+    logWalkthrough: function (data) { showEmail(data); return { status: 'success' }; }
+  };
+
+  function make(ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (fn) { return make(fn, fail); };
+      if (name === 'withFailureHandler') return function (fn) { return make(ok, fn); };
+      return function () {
+        const args = arguments;
+        setTimeout(function () {
+          try { const r = handlers[name].apply(null, args); if (ok) ok(r); }
+          catch (e) { if (fail) fail(e); else console.error(e); }
+        }, 350);   // short delay, like a real round-trip
+      };
+    } });
+  }
+  window.google = { script: { run: make(null, null) } };
+})();
+</script>
+<script>
+// Empty until the real roster loads from the Sheet's "Roster" tab — no
+// sample names are shown, even briefly, while that load is in progress.
+let roster = [];
+let rosterLoaded = false;
+
+let observers = [];
+let selectedObserver = null;
+
+// This page is served directly by Apps Script (HtmlService), so submissions
+// use google.script.run instead of fetch() — no cross-site URL needed here.
+
+/**
+ * Called once when the page first loads. Pulls whatever roster is already
+ * saved in the Sheet's "Roster" tab.
+ */
+function loadRosterFromSheet() {
+  google.script.run
+    .withSuccessHandler(function (savedRoster) {
+      roster = savedRoster || [];
+      rosterLoaded = true;
+      renderList();
+    })
+    .withFailureHandler(function (err) {
+      console.error('Could not load saved roster:', err);
+      rosterLoaded = true; // stop showing "Loading…" even if it failed
+      renderList();
+    })
+    .getRoster();
+}
+
+/**
+ * Called once when the page first loads. Pulls the list of observer names
+ * from the Sheet's "Observers" tab and renders them as tappable buttons.
+ */
+function loadObservers() {
+  google.script.run
+    .withSuccessHandler(function (names) {
+      observers = names || [];
+      renderObserverBar();
+    })
+    .withFailureHandler(function (err) {
+      console.error('Could not load observers:', err);
+    })
+    .getObservers();
+}
+
+function renderObserverBar() {
+  const bar = document.getElementById('observer-bar');
+  if (observers.length === 0) {
+    bar.innerHTML = '<span class="observer-hint">Add names to the "Observers" tab in the Sheet to see them here.</span>';
+    return;
+  }
+  bar.innerHTML = '';
+  observers.forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'observer-chip';
+    btn.textContent = name;
+    if (name === selectedObserver) btn.classList.add('selected');
+    btn.onclick = () => {
+      selectedObserver = name;
+      renderObserverBar();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+/**
+ * Parses a pasted roster table into the `roster` array.
+ * Expects 5 columns per row, in this order:
+ *   Last Name | First Name | Dept | Room | Email
+ * Works whether the paste is tab-separated (e.g. copied straight out of a
+ * Google Sheet or Excel) or comma-separated.
+ */
+function parseRosterPaste(text) {
+  const lines = text.trim().split('\n').filter(line => line.trim().length > 0);
+  const parsed = [];
+  lines.forEach(line => {
+    const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+    if (cols.length < 5) return; // skip incomplete rows rather than guessing
+    const [last, first, dept, room, email] = cols.map(c => c.trim());
+    if (!last || !first) return;
+    parsed.push({ last, first, dept, room, email });
+  });
+  return parsed;
+}
+
+function loadRosterFromTextarea() {
+  const text = document.getElementById('roster-paste').value;
+  const newRoster = parseRosterPaste(text);
+  const statusEl = document.getElementById('roster-status');
+
+  if (newRoster.length === 0) {
+    statusEl.textContent = 'No valid rows found. Each line needs: Last, First, Dept, Room, Email.';
+    statusEl.style.color = 'var(--danger)';
+    return;
+  }
+
+  statusEl.textContent = 'Saving…';
+  statusEl.style.color = 'var(--ink-soft)';
+
+  // Saves to the "Roster" tab in the Sheet, so it's remembered next time
+  // the tool is opened — not just for this browser session.
+  google.script.run
+    .withSuccessHandler(function (result) {
+      roster = newRoster;
+      statusEl.textContent = `Saved ${roster.length} teachers.`;
+      statusEl.style.color = 'var(--sage)';
+      renderList();
+    })
+    .withFailureHandler(function (err) {
+      console.error('Could not save roster:', err);
+      statusEl.textContent = 'Could not save — check your connection and try again.';
+      statusEl.style.color = 'var(--danger)';
+    })
+    .saveRoster(newRoster);
+}
+
+function toggleRosterSetup() {
+  document.getElementById('roster-setup').classList.toggle('open');
+}
+
+const lookFors = [
+  "Learning Targets Posted/Visible",
+  "Warm Up/First Five",
+  "Students Reading",
+  "Students Writing",
+  "Students Speaking",
+  "Students Reflecting",
+  "Lesson is Chunked",
+  "Exit Activity",
+  "Power Lesson Presented"
+];
+
+// Look-fors that only count at certain points in the class. Must match
+// LOOK_FOR_RULES in Code.gs. Anything not listed applies to every walkthrough.
+const lookForRules = {
+  "Warm Up/First Five": ["Beginning"],
+  "Exit Activity": ["End"]
+};
+
+function applyLookForRules(formRoot) {
+  const chip = formRoot.querySelector('[data-segment-field] .chip.selected');
+  const segment = chip ? chip.dataset.val : '';
+  formRoot.querySelectorAll('input[data-lookfor]').forEach(cb => {
+    const allowed = lookForRules[cb.dataset.lookfor];
+    const item = cb.closest('.lookfor-item');
+    const note = item.querySelector('.na-note');
+    const blocked = !!allowed && allowed.indexOf(segment) === -1;
+    cb.disabled = blocked;
+    if (blocked) cb.checked = false;
+    item.classList.toggle('disabled', blocked);
+    if (blocked) {
+      note.textContent = segment
+        ? '(N/A \u2014 only counted at the ' + allowed.join(' or ').toLowerCase() + ' of class)'
+        : '(choose "Observed during" first)';
+    } else {
+      note.textContent = '';
+    }
+  });
+}
+
+let state = { tab: 'room', mode: 'inline', activeTeacher: null, activeRowEl: null };
+
+function fullName(t) { return `${t.first} ${t.last}`; }
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.demo-toggle button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  closeScreen();
+  removeInlineForm();
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('search').value = '';
+  document.getElementById('search').placeholder =
+    tab === 'room' ? 'Search by room number…' :
+    tab === 'dept' ? 'Search within a department…' : 'Search by last name…';
+  removeInlineForm();
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const area = document.getElementById('list-area');
+  area.innerHTML = '';
+
+  if (!rosterLoaded) {
+    area.innerHTML = '<div class="list-status">Loading roster…</div>';
+    return;
+  }
+  if (roster.length === 0) {
+    area.innerHTML = '<div class="list-status">No roster loaded yet. Tap "⚙ Roster setup" above to add teachers, or add them directly to the "Roster" tab in the Sheet.</div>';
+    return;
+  }
+
+  if (state.tab === 'room') {
+    const sorted = [...roster].sort((a,b) => parseInt(a.room) - parseInt(b.room));
+    const filtered = sorted.filter(t => t.room.includes(q) || fullName(t).toLowerCase().includes(q));
+    filtered.forEach(t => area.appendChild(makeRow(t)));
+  }
+
+  if (state.tab === 'dept') {
+    const depts = [...new Set(roster.map(t => t.dept))].sort();
+    depts.forEach(dept => {
+      const members = roster.filter(t => t.dept === dept && fullName(t).toLowerCase().includes(q))
+        .sort((a,b) => a.last.localeCompare(b.last));
+      if (q && members.length === 0) return;
+      const details = document.createElement('details');
+      details.className = 'dept-group';
+      if (q) details.open = true;
+      const summary = document.createElement('summary');
+      summary.innerHTML = `<span>${dept}</span><span class="count"><span class="chevron">▸</span> ${members.length}</span>`;
+      details.appendChild(summary);
+      members.forEach(t => details.appendChild(makeRow(t)));
+      area.appendChild(details);
+    });
+  }
+
+  if (state.tab === 'name') {
+    const strip = document.createElement('div');
+    strip.className = 'alpha-strip';
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
+      const b = document.createElement('button');
+      b.textContent = letter;
+      b.onclick = () => { document.getElementById('search').value = ''; jumpToLetter(letter); };
+      strip.appendChild(b);
+    });
+    area.appendChild(strip);
+    const sorted = [...roster].sort((a,b) => a.last.localeCompare(b.last));
+    const filtered = sorted.filter(t => t.last.toLowerCase().includes(q) || t.first.toLowerCase().includes(q));
+    filtered.forEach(t => {
+      const row = makeRow(t);
+      row.id = 'row-' + t.last[0].toUpperCase();
+      area.appendChild(row);
+    });
+  }
+}
+
+function jumpToLetter(letter) {
+  renderList();
+  const el = document.getElementById('row-' + letter);
+  if (el) el.scrollIntoView({ block: 'start' });
+}
+
+function makeRow(t) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `
+    <div class="who">
+      <div class="name">${fullName(t)}</div>
+      <div class="meta">${t.dept}</div>
+    </div>
+    <div class="room-badge">${t.room}</div>
+  `;
+  row.onclick = () => selectTeacher(t, row);
+  return row;
+}
+
+function selectTeacher(t, rowEl) {
+  removeInlineForm();
+  state.activeTeacher = t;
+  if (state.mode === 'inline') {
+    if (state.activeRowEl) state.activeRowEl.classList.remove('active-row');
+    state.activeRowEl = rowEl;
+    const form = buildForm(t);
+    form.classList.add('inline-form');
+    rowEl.insertAdjacentElement('afterend', form);
+  } else {
+    document.getElementById('screen-name').textContent = fullName(t);
+    document.getElementById('screen-meta').textContent = `${t.dept} · Room ${t.room}`;
+    const body = document.getElementById('screen-body');
+    body.innerHTML = '';
+    body.appendChild(buildForm(t));
+    document.getElementById('screen').classList.add('open');
+  }
+}
+
+function closeScreen() {
+  document.getElementById('screen').classList.remove('open');
+}
+
+function removeInlineForm() {
+  const existing = document.querySelector('.inline-form');
+  if (existing) existing.remove();
+}
+
+function buildForm(t) {
+  const wrap = document.createElement('div');
+  wrap.dataset.formRoot = "true";
+
+  const segField = document.createElement('div');
+  segField.className = 'field';
+  segField.dataset.segmentField = "true";
+  segField.innerHTML = `<label>Observed during <span class="req-mark">(required)</span></label>
+    <div class="chip-row">
+      <div class="chip" data-val="Beginning">Beginning</div>
+      <div class="chip" data-val="Middle">Middle</div>
+      <div class="chip" data-val="End">End</div>
+    </div>`;
+  segField.querySelectorAll('.chip').forEach(chip => {
+    chip.onclick = () => {
+      segField.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      applyLookForRules(wrap);
+    };
+  });
+  wrap.appendChild(segField);
+
+  const lfField = document.createElement('div');
+  lfField.className = 'field';
+  lfField.innerHTML = `<label>Look-fors observed</label>`;
+  lookFors.forEach((lf, i) => {
+    const item = document.createElement('label');
+    item.className = 'lookfor-item';
+    item.innerHTML = `<input type="checkbox" data-lookfor="${lf}"> <span>${lf}</span> <span class="na-note"></span>`;
+    lfField.appendChild(item);
+  });
+  wrap.appendChild(lfField);
+
+  const engField = document.createElement('div');
+  engField.className = 'field';
+  engField.dataset.engagementField = "true";
+  engField.innerHTML = `<label>Overall engagement level</label>
+    <div class="chip-row">
+      <div class="chip" data-val="High">High</div>
+      <div class="chip" data-val="Medium">Medium</div>
+      <div class="chip" data-val="Low">Low</div>
+    </div>`;
+  engField.querySelectorAll('.chip').forEach(chip => {
+    chip.onclick = () => {
+      engField.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    };
+  });
+  wrap.appendChild(engField);
+
+  const teacherNotesField = document.createElement('div');
+  teacherNotesField.className = 'field';
+  teacherNotesField.innerHTML = `<label>Notes for ${t.first}</label>
+    <textarea data-teacher-notes placeholder="Brief, specific, actionable…"></textarea>
+    <div class="hint">This becomes the body of the email summary.</div>`;
+  wrap.appendChild(teacherNotesField);
+
+  const internalNotesField = document.createElement('div');
+  internalNotesField.className = 'field';
+  internalNotesField.innerHTML = `<label>Internal notes</label>
+    <textarea data-internal-notes placeholder="For your own records only…"></textarea>
+    <div class="hint">Saved to the spreadsheet only — never included in the teacher's email.</div>`;
+  wrap.appendChild(internalNotesField);
+
+  const btn = document.createElement('button');
+  btn.className = 'submit-btn';
+  btn.textContent = `Log walkthrough & email ${t.first}`;
+  btn.onclick = () => submitWalkthrough(t, wrap, btn);
+  wrap.appendChild(btn);
+
+  applyLookForRules(wrap);
+  return wrap;
+}
+
+function submitWalkthrough(t, formRoot, btn) {
+  if (!selectedObserver) {
+    showToast('Select who\'s observing before submitting.');
+    return;
+  }
+
+  if (!formRoot.querySelector('[data-segment-field] .chip.selected')) {
+    showToast('Choose when you observed (Beginning, Middle, or End) first.');
+    const sf = formRoot.querySelector('[data-segment-field]');
+    if (sf) sf.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const checkedLookFors = Array.from(formRoot.querySelectorAll('input[data-lookfor]:checked'))
+    .map(el => el.dataset.lookfor);
+  const segmentChip = formRoot.querySelector('[data-segment-field] .chip.selected');
+  const segment = segmentChip ? segmentChip.dataset.val : '';
+  const engagementChip = formRoot.querySelector('[data-engagement-field] .chip.selected');
+  const engagement = engagementChip ? engagementChip.dataset.val : '';
+  const teacherNotes = formRoot.querySelector('[data-teacher-notes]').value;
+  const internalNotes = formRoot.querySelector('[data-internal-notes]').value;
+
+  // A true/false flag for EVERY look-for (not just the checked ones), so the
+  // server can write each one into its own Sheet column reliably.
+  const lookForsMap = {};
+  lookFors.forEach(lf => { lookForsMap[lf] = checkedLookFors.includes(lf); });
+
+  const payload = {
+    observer: selectedObserver,
+    teacherName: fullName(t),
+    teacherEmail: t.email,
+    dept: t.dept,
+    room: t.room,
+    segment: segment,             // Beginning / Middle / End of class
+    lookFors: checkedLookFors,   // used for the email summary text
+    lookForsMap: lookForsMap,    // used to write individual Sheet columns
+    engagement: engagement,
+    teacherNotes: teacherNotes,   // saved to sheet AND included in the email
+    internalNotes: internalNotes  // saved to sheet ONLY, never emailed
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  // Calls the logWalkthrough(data) function that lives in Code.gs, on the
+  // server side — this replaces the old fetch() call. Because this page is
+  // served BY the script (not a separate downloaded file), this call carries
+  // your login along with it automatically.
+  google.script.run
+    .withSuccessHandler(function (result) {
+      if (result && result.status === 'error') {
+        console.error('Server error:', result.message);
+        showToast('Something went wrong — not logged. Try again.');
+        btn.disabled = false;
+        btn.textContent = `Log walkthrough & email ${t.first}`;
+        return;
+      }
+      finishSubmit(t);
+    })
+    .withFailureHandler(function (err) {
+      console.error('Submit failed:', err);
+      showToast('Something went wrong — not logged. Try again.');
+      btn.disabled = false;
+      btn.textContent = `Log walkthrough & email ${t.first}`;
+    })
+    .logWalkthrough(payload);
+}
+
+function finishSubmit(t) {
+  showToast(`Logged to sheet — summary sent to ${fullName(t)}`);
+  if (state.mode === 'inline') {
+    removeInlineForm();
+  } else {
+    closeScreen();
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+renderList();
+loadRosterFromSheet();
+loadObservers();
+</script>
+
+</body>
+</html>
