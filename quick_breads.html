@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="moderne">
+  <title>The Three Core Baking Mixing Methods</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lexend:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f4ecdc;
+      --surface-container-low: #fbf6ea;
+      --surface-container: #e9dcc0;
+      --surface-container-high: #e0cfaa;
+
+      /* Ink */
+      --on-surface: #2b2a26;
+      --on-surface-variant: #55524a;
+
+      /* Rules */
+      --outline: #2b2a26;
+      --outline-variant: #d9cdb3;
+
+      /* Accents */
+      --primary: #1f6f6b;
+      --primary-hover: #175754;
+      --on-primary: #ffffff;
+      --primary-container: #bcd9d2;
+      --on-primary-container: #17504d;
+      --secondary: #ad431b;
+      --secondary-hover: #8f3513;
+      --tertiary: #e0a526;
+      --error: #9a1f3a;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f6f6b;
+      --data-2: #d9572b;
+      --data-3: #a87710;
+      --data-4: #6b4a2e;
+      --data-context: #a39880;
+
+      /* Semantic and mixed surface washes */
+      --positive: #1f6f6b;
+      --warning: #a87710;
+      --focus: var(--primary);
+      --mustard-wash: color-mix(in srgb, var(--tertiary) 45%, var(--background));
+      --mustard-wash-soft: color-mix(in srgb, var(--tertiary) 24%, var(--background));
+      --sage-wash-soft: color-mix(in srgb, var(--primary-container) 55%, var(--background));
+      --orange-wash: color-mix(in srgb, var(--secondary) 12%, var(--background));
+      --error-wash: color-mix(in srgb, var(--error) 12%, var(--background));
+      --positive-wash: color-mix(in srgb, var(--positive) 14%, var(--background));
+
+      /* Fonts */
+      --font-headline: 'DM Serif Display', serif;
+      --font-body: 'Lexend', sans-serif;
+      --font-label: 'Lexend', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-lg: 2.25rem 0.5rem 2.25rem 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --ink-border: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-mirror: 0.5rem 2.25rem 0.5rem 2.25rem;
+      --orb-r: 2.25rem;
+      --orb-r-small: 1.75rem;
+      --orb-clearance: 10rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.375rem) 4.5rem, color-mix(in srgb, var(--data-2) 90%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.25rem) 3.625rem, color-mix(in srgb, var(--primary) 85%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.75rem) 4.375rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.4rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+    [hidden] { display: none !important; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 400;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, .figure-num {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      max-width: 16ch;
+    }
+
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: var(--subhead-size);
+      line-height: 1.18;
+    }
+
+    p {
+      margin: 0;
+      max-width: 65ch;
+      line-height: 1.62;
+    }
+
+    strong {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .accent-word {
+      color: var(--secondary);
+    }
+
+    .kicker-stamp {
+      display: inline-block;
+      background: var(--secondary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      width: fit-content;
+    }
+
+    .section-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .sub-lead {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--primary);
+      max-width: 56ch;
+      line-height: 1.5;
+    }
+
+    .pull-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.65rem);
+      line-height: 1.32;
+      color: var(--on-surface);
+      border-left: 3px solid var(--secondary);
+      padding-left: var(--space-lg);
+      max-width: 48ch;
+    }
+
+    /* Title block with Moderne multiplied orbs */
+    .title-block {
+      background-color: var(--background);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      padding: var(--space-xl) var(--space-lg) var(--space-lg) 0;
+      border-bottom: var(--ink-border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .title-block > * {
+      padding-inline-end: var(--orb-clearance);
+    }
+
+    /* Quick nav pills */
+    .pill-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      padding-inline-end: 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    /* Buttons & chips */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+      font-family: var(--font-label);
+      font-size: clamp(0.875rem, 0.85rem + 0.15vw, 0.95rem);
+      font-weight: 500;
+      border: var(--ink-border);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+      border-color: var(--secondary-hover);
+    }
+
+    .btn-tertiary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-tertiary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-tab {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+    }
+    .btn-tab:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn-tab.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      background: var(--on-surface);
+      color: var(--background);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-md);
+      width: fit-content;
+    }
+
+    .chip-teal {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .chip-orange {
+      background: var(--secondary);
+      color: var(--on-primary);
+    }
+    .chip-sand {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+
+    /* Leaf cards (Moderne signature treatment #1) */
+    .leaf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .leaf {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background: var(--mustard-wash);
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .leaf:nth-child(even) {
+      border-radius: var(--leaf-mirror);
+      background: var(--primary-container);
+      color: var(--on-surface);
+    }
+    .leaf.is-cream {
+      background: var(--surface-container-low);
+    }
+
+    .figure-num {
+      font-size: clamp(1.85rem, 1.5rem + 1.2vw, 2.35rem);
+      line-height: 1.05;
+    }
+
+    /* Sections */
+    .narrative-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+
+    /* Prose + side callout asymmetric split */
+    .split-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .prose-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .vocab-item {
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .vocab-item.is-orange { border-left-color: var(--secondary); }
+    .vocab-item.is-walnut { border-left-color: var(--data-4); }
+
+    /* Leavener comparison pair */
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Interactive Fat-State Lab */
+    .lab-panel {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .lab-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .viz-frame {
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--leaf-mirror);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 320px;
+    }
+
+    .viz-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .viz-caption {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .details-frame {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      justify-content: space-between;
+    }
+
+    .meter-card {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: 1rem 0.35rem 1rem 0.35rem;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+    }
+
+    .meter-track {
+      height: 12px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .meter-fill.is-orange { background: var(--data-2); }
+    .meter-fill.is-mustard { background: var(--data-3); }
+
+    /* Compare all 3 grid inside lab */
+    .compare-three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .mini-method-card {
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .mini-method-card:nth-child(even) {
+      border-radius: var(--leaf-mirror);
+      background: var(--sage-wash-soft);
+    }
+    .mini-method-card:nth-child(3) {
+      background: var(--mustard-wash-soft);
+    }
+
+    /* Master Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--ink-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      min-width: 640px;
+    }
+
+    thead th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-border);
+    }
+
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tbody tr:hover {
+      background: var(--mustard-wash-soft);
+    }
+
+    tbody tr.is-highlighted {
+      background: var(--mustard-wash);
+    }
+
+    /* Step Sequencer */
+    .step-shell {
+      border: var(--ink-border);
+      border-radius: var(--leaf-mirror);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .steps-track {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .step-card {
+      border: var(--ink-border);
+      border-radius: 1.25rem 0.35rem 1.25rem 0.35rem;
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .step-card:hover { background: var(--surface-container); }
+    .step-card.is-current {
+      background: var(--primary-container);
+    }
+
+    .step-callout {
+      background: var(--mustard-wash);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Mistake Tester */
+    .mistake-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .mistake-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .mistake-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 1.5rem 0.45rem 1.5rem 0.45rem;
+      border: var(--ink-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 500;
+      min-height: 52px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .mistake-btn:hover { background: var(--surface-container); }
+    .mistake-btn.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    .mistake-result {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      background: var(--orange-wash);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .cause-effect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .ce-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: 1rem 0.35rem 1rem 0.35rem;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Quiz / Kitchen Detective */
+    .quiz-shell {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .quiz-option {
+      min-height: 54px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 1.5rem 0.45rem 1.5rem 0.45rem;
+      border: var(--ink-border);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .quiz-option.is-correct {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .quiz-option.is-wrong {
+      background: var(--error-wash);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .quiz-feedback {
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--leaf-mirror);
+      border: var(--ink-border);
+      background: var(--mustard-wash);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-feedback.is-right {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .quiz-feedback.is-wrong {
+      background: var(--error-wash);
+      color: var(--on-surface);
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .status-note {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--ink-border);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container queries for lab panel */
+    @container (max-width: 720px) {
+      .lab-body {
+        grid-template-columns: 1fr;
+      }
+      .compare-three-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 820px) {
+      .split-asymmetric,
+      .mistake-layout {
+        grid-template-columns: 1fr;
+      }
+      .steps-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .title-block {
+        padding: var(--space-lg) 0 var(--space-lg) 0;
+        background-position: right -2.5rem top -1.5rem;
+      }
+      .title-block > * {
+        padding-inline-end: 0;
+      }
+      .title-block h1 {
+        padding-inline-end: 3.5rem;
+      }
+      .steps-track {
+        grid-template-columns: 1fr;
+      }
+      .compare-three-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- OPENING TITLE BLOCK -->
+    <header class="title-block">
+      <span class="kicker-stamp">Culinary Foundations · Baking Science</span>
+      <h1>Three Ways to Mix, One Big Secret: <span class="accent-word">Fat</span></h1>
+      <p class="sub-lead">
+        Muffins, biscuits, and cakes use almost the same basic ingredients—flour, liquid, fat, and a leavener. What makes them turn out so different is the state of the fat and how you mix it.
+      </p>
+      <nav class="pill-nav" aria-label="Jump to section">
+        <a class="nav-pill" href="#key-words">1. Three Key Words</a>
+        <a class="nav-pill" href="#fat-lab">2. Fat-State Lab</a>
+        <a class="nav-pill" href="#compare-steps">3. Side-by-Side &amp; Steps</a>
+        <a class="nav-pill" href="#mistakes">4. Mistake Tester</a>
+        <a class="nav-pill" href="#kitchen-check">5. Kitchen Check</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1: THE HOOK & OVERVIEW LEAVES -->
+    <section class="narrative-section reveal" aria-labelledby="sec-overview-title">
+      <div class="section-header">
+        <span class="section-label">The Big Idea</span>
+        <h2 id="sec-overview-title">Same Kitchen Shelf, Three Different Textures</h2>
+      </div>
+      <p>
+        In baking, mixing methods are not swap-and-play. Each method treats <strong>fat</strong> in a different physical state—liquid, cold solid, or soft room-temperature—which controls how stretchy the flour gets, how gas bubbles get trapped, and how the finished treat feels when you bite into it.
+      </p>
+
+      <div class="leaf-grid">
+        <article class="leaf">
+          <span class="chip">Method 01 · Liquid Fat</span>
+          <h3 class="figure-num">Muffin Method</h3>
+          <p><strong>Fat used:</strong> Oil or melted butter.</p>
+          <p>Stirred gently just until wet. Leaves small lumps on purpose for a soft, open, slightly coarse crumb.</p>
+        </article>
+
+        <article class="leaf">
+          <span class="chip chip-teal">Method 02 · Cold Solid Fat</span>
+          <h3 class="figure-num">Biscuit Method</h3>
+          <p><strong>Fat used:</strong> Chilled butter or solid shortening.</p>
+          <p>Cut into pea-sized chunks that melt in the oven and burst with steam to push tall, flaky layers apart.</p>
+        </article>
+
+        <article class="leaf">
+          <span class="chip chip-orange">Method 03 · Softened Fat</span>
+          <h3 class="figure-num">Creaming Method</h3>
+          <p><strong>Fat used:</strong> Soft, room-temperature butter.</p>
+          <p>Beaten with sugar to trap thousands of tiny air bubbles, creating a fine, light, velvety cake crumb.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PRE-TRAINING KEY CONCEPTS -->
+    <section id="key-words" class="narrative-section reveal" aria-labelledby="sec-vocab-title">
+      <div class="section-header">
+        <span class="section-label">Part 1 · Baking Science Basics</span>
+        <h2 id="sec-vocab-title">Three Words Every Baker Needs to Know</h2>
+      </div>
+
+      <div class="split-asymmetric">
+        <div class="vocab-list">
+          <div class="vocab-item">
+            <h3>1. Gluten (The Stretchy Web)</h3>
+            <p>
+              Think of gluten like tiny rubber bands inside flour. As soon as flour touches liquid and gets stirred, those bands link together. A little gluten holds baked goods together, but <strong>too much stirring builds too much gluten</strong>—making quick breads tough, chewy, and full of tunnels.
+            </p>
+          </div>
+
+          <div class="vocab-item is-orange">
+            <h3>2. Fat State (Liquid, Cold, or Soft)</h3>
+            <p>
+              Fat coats flour so gluten cannot grow too strong, and it changes how gas stays inside. <strong>Liquid fat</strong> slips around flour lightly. <strong>Cold solid fat</strong> stays in chunks to build layers. <strong>Soft plastic fat</strong> bends around sugar crystals to hold air bubbles.
+            </p>
+          </div>
+
+          <div class="vocab-item is-walnut">
+            <h3>3. Leavening (What Makes It Rise)</h3>
+            <p>
+              Leavening means creating gas or trapping air so food puffs up in the oven. Quick breads skip yeast and rise fast using <strong>chemical leaveners</strong> (baking soda or baking powder), <strong>steam</strong> from cold butter or liquid, and <strong>trapped air</strong> from mixing.
+            </p>
+          </div>
+        </div>
+
+        <aside class="prose-stack" aria-label="Dough versus batter note">
+          <blockquote class="pull-quote">
+            “Most quick breads are mixed only until the ingredients come together. Overmixing builds too much gluten and ruins a tender crumb.”
+          </blockquote>
+          <div class="leaf is-cream">
+            <span class="section-label">Texture Check · Dough vs. Batter</span>
+            <h3>Pourable or Shapeable?</h3>
+            <p>
+              <strong>Batter</strong> has a higher share of liquid, so it pours or scoops easily—used for muffins, pancakes, waffles, crepes, and cream puffs.
+            </p>
+            <p>
+              <strong>Dough</strong> has less liquid and is stiff enough to roll out or shape by hand—used for biscuits and scones.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Baking Soda vs Baking Powder -->
+      <div class="pair-grid">
+        <div class="leaf">
+          <span class="section-label">Chemical Leavener A</span>
+          <h3>Baking Soda Needs Moisture + Acid</h3>
+          <p>
+            Baking soda (sodium bicarbonate) is an alkaline powder. To release carbon dioxide gas bubbles, it must meet both <strong>liquid</strong> and an <strong>acid</strong>—like buttermilk, milk, cocoa, molasses, or cream of tartar.
+          </p>
+        </div>
+        <div class="leaf">
+          <span class="section-label">Chemical Leavener B</span>
+          <h3>Baking Powder Already Packs the Acid</h3>
+          <p>
+            Baking powder is baking soda already premixed with a dry acid (such as cream of tartar). Because the acid is right inside the can, it only needs <strong>moisture</strong> from your batter or dough to start making gas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE FAT-STATE MICROSCOPE & OVEN SIMULATOR -->
+    <section id="fat-lab" class="narrative-section reveal" aria-labelledby="sec-lab-title">
+      <div class="section-header">
+        <span class="section-label">Part 2 · Interactive Science Lab</span>
+        <h2 id="sec-lab-title">How the State of Fat Changes Everything</h2>
+        <p>
+          Pick a mixing method below, then switch between <strong>In the Bowl</strong> and <strong>In a 400°F Oven</strong> to watch how the fat behaves, how much gluten forms, and what makes the batter rise.
+        </p>
+      </div>
+
+      <div class="lab-panel" id="fat-lab-panel">
+        <div class="lab-controls">
+          <div class="control-group">
+            <span class="section-label" id="method-selector-label">Choose a Mixing Method</span>
+            <div class="btn-row" role="group" aria-labelledby="method-selector-label">
+              <button type="button" class="btn btn-tab is-active" id="btn-mode-muffin" onclick="setLabMethod('muffin')">
+                1. Muffin (Liquid)
+              </button>
+              <button type="button" class="btn btn-tab" id="btn-mode-biscuit" onclick="setLabMethod('biscuit')">
+                2. Biscuit (Cold Solid)
+              </button>
+              <button type="button" class="btn btn-tab" id="btn-mode-creaming" onclick="setLabMethod('creaming')">
+                3. Creaming (Softened)
+              </button>
+              <button type="button" class="btn btn-tab" id="btn-mode-all" onclick="setLabMethod('all')">
+                Compare All 3
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group" id="stage-toggle-wrap">
+            <span class="section-label" id="stage-selector-label">Stage</span>
+            <div class="btn-row" role="group" aria-labelledby="stage-selector-label">
+              <button type="button" class="btn btn-primary" id="btn-stage-bowl" onclick="setLabStage('bowl')">
+                In the Bowl
+              </button>
+              <button type="button" class="btn btn-tertiary" id="btn-stage-oven" onclick="setLabStage('oven')">
+                In the 400°F Oven
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Method View -->
+        <div class="lab-body" id="lab-single-view">
+          <div class="viz-frame">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <span class="chip" id="lab-viz-badge">Bowl Micro-View</span>
+              <span class="section-label" id="lab-fat-temp">Fat Temp: Room / Warm Liquid</span>
+            </div>
+            <div id="lab-svg-container" aria-live="polite"></div>
+            <p class="viz-caption" id="lab-viz-caption"></p>
+          </div>
+
+          <div class="details-frame">
+            <div class="prose-stack">
+              <h3 id="lab-method-heading">Muffin Method: Liquid Fat &amp; Minimal Mixing</h3>
+              <p id="lab-method-summary"></p>
+            </div>
+
+            <div class="meter-card">
+              <div class="meter-row">
+                <div class="meter-head">
+                  <strong>Gluten Development</strong>
+                  <span id="meter-gluten-label" class="section-label">Low</span>
+                </div>
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill" id="meter-gluten-bar" style="width: 25%;"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <strong>Mechanical Air Trapped Before Oven</strong>
+                  <span id="meter-air-label" class="section-label">None</span>
+                </div>
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill is-orange" id="meter-air-bar" style="width: 8%;"></div>
+                </div>
+              </div>
+
+              <div class="meter-row">
+                <div class="meter-head">
+                  <strong>Flaky Layer Separation</strong>
+                  <span id="meter-layers-label" class="section-label">None</span>
+                </div>
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill is-mustard" id="meter-layers-bar" style="width: 8%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ce-box">
+              <span class="section-label">Final Baked Texture &amp; Examples</span>
+              <p id="lab-texture-text"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compare All 3 View -->
+        <div class="compare-three-grid" id="lab-compare-view" hidden>
+          <article class="mini-method-card">
+            <span class="chip">Liquid Fat</span>
+            <h3>Muffin Method</h3>
+            <p><strong>Fat state:</strong> Melted butter or oil.</p>
+            <p><strong>Gluten:</strong> Kept very low by barely stirring (lumps stay).</p>
+            <p><strong>Leavening:</strong> 100% chemical gas (baking powder or soda). Liquid fat cannot trap air or make layers.</p>
+            <p><strong>Result:</strong> Tender, open, slightly coarse crumb. (Muffins, pancakes, quick loaves)</p>
+          </article>
+
+          <article class="mini-method-card">
+            <span class="chip chip-teal">Cold Solid Fat</span>
+            <h3>Biscuit Method</h3>
+            <p><strong>Fat state:</strong> Chilled butter or solid shortening cut into pea-sized bits.</p>
+            <p><strong>Gluten:</strong> Low-to-moderate—just enough structure to hold layers.</p>
+            <p><strong>Leavening:</strong> Steam from melting butter bits + chemical leavener.</p>
+            <p><strong>Result:</strong> Tall, flaky layers with steam pockets. (Biscuits, scones, shortcakes)</p>
+          </article>
+
+          <article class="mini-method-card">
+            <span class="chip chip-orange">Softened Plastic Fat</span>
+            <h3>Creaming Method</h3>
+            <p><strong>Fat state:</strong> Soft room-temperature butter (dents when pressed).</p>
+            <p><strong>Gluten:</strong> Moderate &amp; gentle, coated by creamed fat and tenderized by sugar.</p>
+            <p><strong>Leavening:</strong> Mechanical aeration (air carved by sugar crystals) + chemical leavener.</p>
+            <p><strong>Result:</strong> Light, fine, uniform velvety crumb. (Cakes, drop cookies, pound cakes)</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MASTER COMPARISON TABLE + STEP SEQUENCER -->
+    <section id="compare-steps" class="narrative-section reveal" aria-labelledby="sec-table-title">
+      <div class="section-header">
+        <span class="section-label">Part 3 · Side-by-Side Reference</span>
+        <h2 id="sec-table-title">Compare All Three Methods at a Glance</h2>
+        <p>
+          Use this chart to compare fat temperature, mixing rules, leavening, and final texture. Click any row to load its step-by-step recipe order below.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">State of Fat</th>
+              <th scope="col">Gluten Level</th>
+              <th scope="col">How It Rises (Leavening)</th>
+              <th scope="col">Final Baked Texture</th>
+              <th scope="col">Classic Foods</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-muffin" class="is-highlighted" onclick="selectStepMethod('muffin')" style="cursor:pointer;">
+              <td><strong>Muffin</strong></td>
+              <td>Liquid (oil or melted butter)</td>
+              <td>Very Low (stop while lumpy)</td>
+              <td>Chemical leavener only (CO₂ gas)</td>
+              <td>Soft, tender, slightly coarse crumb</td>
+              <td>Muffins, pancakes, waffles, quick loaves</td>
+            </tr>
+            <tr id="row-biscuit" onclick="selectStepMethod('biscuit')" style="cursor:pointer;">
+              <td><strong>Biscuit</strong></td>
+              <td>Cold &amp; Solid (chilled butter or shortening)</td>
+              <td>Low–Moderate (gentle fold/knead)</td>
+              <td>Steam from fat pockets + chemical leavener</td>
+              <td>Flaky layers, crisp edges, tender inside</td>
+              <td>Rolled &amp; drop biscuits, scones, shortcakes</td>
+            </tr>
+            <tr id="row-creaming" onclick="selectStepMethod('creaming')" style="cursor:pointer;">
+              <td><strong>Creaming</strong></td>
+              <td>Softened / Plastic (room-temp butter)</td>
+              <td>Moderate (protected by fat &amp; sugar)</td>
+              <td>Trapped air bubbles (creaming) + chemical leavener</td>
+              <td>Light, fine, even, velvety crumb</td>
+              <td>Layer cakes, pound cake, drop cookies</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Step-by-Step Mixing Order Interactive -->
+      <div class="step-shell">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+          <div>
+            <span class="section-label">Step-by-Step Kitchen Order</span>
+            <h3 id="step-method-title">Muffin Method: Two Bowls, Minimal Stirring</h3>
+          </div>
+          <div class="btn-row" role="group" aria-label="Select method for step sequence">
+            <button type="button" class="btn btn-tab is-active" id="step-tab-muffin" onclick="selectStepMethod('muffin')">Muffin Steps</button>
+            <button type="button" class="btn btn-tab" id="step-tab-biscuit" onclick="selectStepMethod('biscuit')">Biscuit Steps</button>
+            <button type="button" class="btn btn-tab" id="step-tab-creaming" onclick="selectStepMethod('creaming')">Creaming Steps</button>
+          </div>
+        </div>
+
+        <div class="steps-track" id="steps-track"></div>
+
+        <div class="step-callout">
+          <div class="prose-stack" style="gap:var(--space-xs);">
+            <span class="section-label" id="step-detail-label">Step 1 Detail</span>
+            <p id="step-detail-text"></p>
+          </div>
+          <span class="chip chip-orange" id="step-stop-cue">Stop Cue: Lumps are good!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: KITCHEN MISTAKE TESTER -->
+    <section id="mistakes" class="narrative-section reveal" aria-labelledby="sec-mistakes-title">
+      <div class="section-header">
+        <span class="section-label">Part 4 · Troubleshooter</span>
+        <h2 id="sec-mistakes-title">What Happens If You Mix It Wrong?</h2>
+        <p>
+          Even when you measure every ingredient right, breaking one mixing or temperature rule changes the science inside the bowl. Pick a kitchen mistake to see why it fails.
+        </p>
+      </div>
+
+      <div class="mistake-layout">
+        <div class="mistake-buttons" role="group" aria-label="Common baking mistakes">
+          <button type="button" class="mistake-btn is-active" id="m-btn-0" onclick="selectMistake(0)">
+            1. I stirred muffin batter until it was completely smooth.
+          </button>
+          <button type="button" class="mistake-btn" id="m-btn-1" onclick="selectMistake(1)">
+            2. My biscuit butter got warm and soft while mixing.
+          </button>
+          <button type="button" class="mistake-btn" id="m-btn-2" onclick="selectMistake(2)">
+            3. I melted the butter for a Creaming Method cake.
+          </button>
+          <button type="button" class="mistake-btn" id="m-btn-3" onclick="selectMistake(3)">
+            4. I used baking soda with plain water (no acid).
+          </button>
+        </div>
+
+        <div class="mistake-result" aria-live="polite">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+            <span class="chip chip-orange" id="m-tag">Overmixing Error</span>
+            <span class="section-label" id="m-method-ref">Affects: Muffin &amp; Biscuit Methods</span>
+          </div>
+          <h3 id="m-title">Smooth Batter = Tough, Tunneled Muffins</h3>
+          <div class="cause-effect-grid">
+            <div class="ce-box">
+              <span class="section-label">Inside the Bowl</span>
+              <p id="m-bowl"></p>
+            </div>
+            <div class="ce-box">
+              <span class="section-label">Out of the Oven</span>
+              <p id="m-oven"></p>
+            </div>
+          </div>
+          <p id="m-fix"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: KITCHEN DETECTIVE QUICK CHECK -->
+    <section id="kitchen-check" class="narrative-section reveal" aria-labelledby="sec-quiz-title">
+      <div class="section-header">
+        <span class="section-label">Part 5 · Quick Check</span>
+        <h2 id="sec-quiz-title">Kitchen Detective: Match the Science</h2>
+        <p>
+          Test your baking instincts on five real kitchen clues. Your progress saves automatically so you can come back anytime.
+        </p>
+      </div>
+
+      <div class="quiz-shell">
+        <div class="quiz-topbar">
+          <div class="btn-row">
+            <span class="chip" id="quiz-progress-chip">Question 1 of 5</span>
+            <span class="chip chip-teal" id="quiz-score-chip">Score: 0 / 5</span>
+          </div>
+          <button type="button" class="btn btn-tertiary" id="quiz-reset-btn" onclick="handleResetProgress(this)">
+            Reset Progress
+          </button>
+        </div>
+
+        <div class="prose-stack">
+          <span class="section-label" id="quiz-topic-label">Scenario Clue</span>
+          <h3 id="quiz-question-text">Loading question…</h3>
+        </div>
+
+        <div class="quiz-options" id="quiz-options-grid"></div>
+
+        <div class="quiz-feedback" id="quiz-feedback-box" hidden>
+          <strong id="quiz-feedback-title"></strong>
+          <p id="quiz-feedback-body"></p>
+        </div>
+
+        <div class="quiz-footer">
+          <span class="status-note" id="quiz-save-status">Select an answer to check your understanding.</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-tertiary" id="quiz-prev-btn" onclick="stepQuiz(-1)">Previous</button>
+            <button type="button" class="btn btn-primary" id="quiz-next-btn" onclick="stepQuiz(1)">Next Clue</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>
+        <strong>Sources:</strong> Grounded in <em>Quick Breads Presentation</em> (quick bread leaveners, dough vs. batter, overmixing, biscuit &amp; muffin preparation) and <em>Reference Reading: The Three Core Mixing Methods in Baking</em> (fat state, gluten control, and leavening mechanics across the Muffin, Biscuit, and Creaming methods).
+      </p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA (All strings in backtick template literals for safe apostrophes/quotes)
+    // =========================================================================
+
+    const LAB_METHODS = {
+      muffin: {
+        title: `Muffin Method: Liquid Fat & Minimal Mixing`,
+        fatTemp: `Fat State: Liquid (Melted Butter or Oil)`,
+        summary: `Dry ingredients go in one bowl; wet ingredients (including liquid fat) go in another. You pour wet into dry and stir just until moistened. Because the fat is already liquid, it coats flour lightly to limit gluten—but it cannot trap air or form layers.`,
+        glutenPct: 24,
+        glutenLabel: `Very Low`,
+        airPct: 6,
+        airLabel: `None (0% from fat)`,
+        layersPct: 6,
+        layersLabel: `None`,
+        texture: `Tender, moist, slightly coarse crumb with small, uneven holes. Used for muffins, pancakes, waffles, and quick loaves.`,
+        bowlCaption: `Bowl view: Liquid fat droplets coat flour lightly. Lumps are still visible because you stopped stirring right away—keeping gluten bands short!`,
+        ovenCaption: `400°F Oven view: Chemical leaveners (baking powder or soda) release carbon dioxide gas bubbles that push the soft, low-gluten batter upward.`
+      },
+      biscuit: {
+        title: `Biscuit Method: Cold Solid Fat & Physical Layers`,
+        fatTemp: `Fat State: Cold Solid (Chilled Butter or Shortening)`,
+        summary: `Cold solid fat is "cut in" to the dry ingredients until small, pea-sized pieces stay coated in flour. Cold liquid is stirred in gently. Those cold solid chunks act like tiny wedges separating sheets of dough.`,
+        glutenPct: 45,
+        glutenLabel: `Low–Moderate`,
+        airPct: 14,
+        airLabel: `Minimal`,
+        layersPct: 92,
+        layersLabel: `High (Flaky Layers)`,
+        texture: `Tall, flaky layers with crisp edges and distinct steam pockets inside. Used for rolled biscuits, drop biscuits, scones, and shortcakes.`,
+        bowlCaption: `Bowl view: Chilled, solid chunks of butter sit intact between flour pieces. Keeping the fat cold prevents it from blending into the flour.`,
+        ovenCaption: `400°F Oven view: Water inside each cold butter chunk flashes into steam! The steam and chemical leavener push the dough sheets apart into flaky layers.`
+      },
+      creaming: {
+        title: `Creaming Method: Softened Fat & Trapped Air`,
+        fatTemp: `Fat State: Softened Plastic (Room Temp, ~65–70°F)`,
+        summary: `Soft, bendable butter is beaten with granulated sugar before any liquid or flour enters. Sharp sugar crystals carve thousands of tiny air pockets into the soft fat—a process called mechanical aeration.`,
+        glutenPct: 54,
+        glutenLabel: `Moderate & Controlled`,
+        airPct: 88,
+        airLabel: `High (Mechanical Aeration)`,
+        layersPct: 14,
+        layersLabel: `None (Uniform Crumb)`,
+        texture: `Fine, soft, even, velvety crumb with a light, springy lift. Used for layer cakes, pound cakes, and drop cookies.`,
+        bowlCaption: `Bowl view: Soft plastic butter wraps around sharp sugar crystals, trapping thousands of tiny air bubbles before eggs and flour are added.`,
+        ovenCaption: `400°F Oven view: Chemical leaveners and heat expand all those tiny trapped air pockets evenly, giving a smooth, fine-grained rise.`
+      }
+    };
+
+    const STEP_DATA = {
+      muffin: {
+        title: `Muffin Method: Two Bowls, Minimal Stirring`,
+        stopCue: `Stop Cue: Leave small lumps!`,
+        steps: [
+          {
+            num: `Step 1`,
+            short: `Mix Dry Bowl`,
+            detail: `Whisk flour, sugar, salt, and chemical leavener (baking powder or baking soda) together in a large bowl so the leavener spreads evenly.`
+          },
+          {
+            num: `Step 2`,
+            short: `Mix Wet + Liquid Fat`,
+            detail: `In a second bowl, whisk milk or buttermilk, eggs, and liquid fat (oil or melted, cooled butter) until smooth.`
+          },
+          {
+            num: `Step 3`,
+            short: `Pour & Fold Gently`,
+            detail: `Pour the wet mix into the dry mix. Fold gently with a spatula using just a few strokes until dry flour streaks disappear.`
+          },
+          {
+            num: `Step 4`,
+            short: `Bake Right Away`,
+            detail: `Scoop the lumpy batter into pans and bake immediately so the chemical gas bubbles lift the tender batter before escaping.`
+          }
+        ]
+      },
+      biscuit: {
+        title: `Biscuit Method: Cold Fat Cut Into Dry Flour`,
+        stopCue: `Stop Cue: Keep pea-sized butter bits!`,
+        steps: [
+          {
+            num: `Step 1`,
+            short: `Whisk Dry Ingredients`,
+            detail: `Combine flour, baking powder (or soda), and salt in a bowl so the chemical leavener is evenly mixed.`
+          },
+          {
+            num: `Step 2`,
+            short: `Cut In Cold Solid Fat`,
+            detail: `Use a pastry blender, two knives, or cool fingertips to cut chilled butter or shortening into the flour until pieces look like coarse crumbs and small peas.`
+          },
+          {
+            num: `Step 3`,
+            short: `Add Cold Liquid Gently`,
+            detail: `Pour in cold milk or buttermilk and stir lightly just until a shaggy dough forms. Overmixing here builds tough gluten.`
+          },
+          {
+            num: `Step 4`,
+            short: `Pat, Cut & Bake Hot`,
+            detail: `Pat or roll the dough gently (or scoop drop biscuits with more liquid) and bake in a hot oven so solid fat bursts into steam layers.`
+          }
+        ]
+      },
+      creaming: {
+        title: `Creaming Method: Whip Air Into Soft Butter First`,
+        stopCue: `Stop Cue: Cream until pale & fluffy!`,
+        steps: [
+          {
+            num: `Step 1`,
+            short: `Cream Soft Fat + Sugar`,
+            detail: `Beat room-temperature (plastic) butter and sugar together for 2–4 minutes until pale and fluffy. Sugar cuts tiny air pockets into the soft fat.`
+          },
+          {
+            num: `Step 2`,
+            short: `Beat In Eggs Gradually`,
+            detail: `Add eggs one at a time, beating well after each so the egg protein and fat hold onto all those trapped air bubbles.`
+          },
+          {
+            num: `Step 3`,
+            short: `Alternate Dry & Liquid`,
+            detail: `Add a third of the dry ingredients, then half the milk, repeating gently. Alternating prevents the fat-air mixture from separating and keeps gluten gentle.`
+          },
+          {
+            num: `Step 4`,
+            short: `Bake Evenly`,
+            detail: `Bake right away. Chemical leaveners release gas into the existing air pockets, lifting the batter into a fine, even, velvety crumb.`
+          }
+        ]
+      }
+    };
+
+    const MISTAKES = [
+      {
+        tag: `Overmixing Error`,
+        methodRef: `Affects: Muffin & Biscuit Methods`,
+        title: `Smooth Batter = Tough, Tunneled Muffins`,
+        bowl: `Extra stirring forces the flour proteins to link into long, tight gluten bands—just like stretching bread dough.`,
+        oven: `Gas bubbles cannot push through the tight rubbery web evenly. They burst upward in narrow paths, leaving giant holes called "tunnels," peaked tops, and a chewy bite.`,
+        fix: `Baker's Fix: Count your strokes! Fold muffin batter only 10–15 times and stop while it still looks bumpy and lumpy.`
+      },
+      {
+        tag: `Temperature Error`,
+        methodRef: `Affects: Biscuit Method`,
+        title: `Warm Butter = Flat, Crumbly Biscuits`,
+        bowl: `When cold butter warms up in your hands or a hot kitchen, it softens and smears completely into the flour instead of staying in separate solid chunks.`,
+        oven: `Without solid butter pockets, there are no sheets of dough for steam to push apart. The biscuits spread sideways instead of rising tall and flaky.`,
+        fix: `Baker's Fix: Keep butter and buttermilk in the fridge until the second you need them, and work quickly so your hands do not melt the fat.`
+      },
+      {
+        tag: `Fat-State Error`,
+        methodRef: `Affects: Creaming Method`,
+        title: `Melted Butter = Dense, Heavy Cake`,
+        bowl: `Liquid melted butter is too runny to hold shape. When beaten with sugar, the sugar crystals simply sink instead of carving air pockets into the fat.`,
+        oven: `Without thousands of starter air bubbles (mechanical aeration), the chemical leavener has nowhere to expand evenly. The cake bakes flat, dense, and slightly greasy.`,
+        fix: `Baker's Fix: Let butter sit at room temperature until your finger leaves a gentle dent without sliding through grease.`
+      },
+      {
+        tag: `Leavener Chemistry Error`,
+        methodRef: `Affects: Quick Breads & Cakes`,
+        title: `Baking Soda Without Acid = Weak Rise & Soapy Taste`,
+        bowl: `Baking soda is an alkaline powder. With only plain water or neutral liquid, very little carbon dioxide gas is released in the bowl.`,
+        oven: `The batter barely puffs up, and leftover unreacted baking soda gives the finished treat a metallic or soapy flavor and dark spots.`,
+        fix: `Baker's Fix: Pair baking soda with an acid (buttermilk, yogurt, cocoa, molasses, or lemon juice), OR use baking powder, which already has dry acid mixed inside!`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        topic: `Clue 1 · Fat State & Texture`,
+        question: `Your recipe says: "Cut chilled butter into the flour until it looks like small peas, then stir in cold buttermilk just until moist." Which method is this?`,
+        options: [
+          `The Muffin Method`,
+          `The Biscuit Method`,
+          `The Creaming Method`,
+          `A Yeast Bread Method`
+        ],
+        correct: 1,
+        explain: `Chilled solid butter cut into pea-sized pieces is the signature of the Biscuit Method. Those cold chunks create steam pockets in the oven for flaky layers.`
+      },
+      {
+        topic: `Clue 2 · Troubleshooting`,
+        question: `A classmate kept stirring their blueberry muffin batter until it was silky smooth with zero lumps. What will the baked muffins look like inside?`,
+        options: [
+          `Extra fluffy and flaky with tall layers`,
+          `Soft and velvety like birthday cake`,
+          `Tough and chewy with long empty tunnels inside`,
+          `Flat because the oil evaporated`
+        ],
+        correct: 2,
+        explain: `Overmixing develops too much gluten! The tight gluten traps gas in uneven pockets, causing tough, chewy muffins with hollow tunnels and peaked tops.`
+      },
+      {
+        topic: `Clue 3 · Mechanical Aeration`,
+        question: `Why does the Creaming Method beat room-temperature (plastic) butter and sugar together for several minutes before adding flour?`,
+        options: [
+          `To melt the butter completely into oil`,
+          `So sugar crystals carve thousands of tiny air pockets into the soft fat`,
+          `To build strong gluten bands before baking`,
+          `To replace baking powder completely with steam`
+        ],
+        correct: 1,
+        explain: `Soft plastic fat bends around sharp sugar crystals, trapping thousands of tiny air bubbles (mechanical aeration) that expand in the oven for a fine, light crumb.`
+      },
+      {
+        topic: `Clue 4 · Chemical Leaveners`,
+        question: `What is the main difference between baking soda and baking powder?`,
+        options: [
+          `Baking powder already has an acid mixed in, so it only needs moisture to make gas`,
+          `Baking soda works only in the freezer, not in the oven`,
+          `Baking powder is a liquid fat, while baking soda is a solid fat`,
+          `Baking soda needs heat only, never liquid`
+        ],
+        correct: 0,
+        explain: `Baking powder is baking soda premixed with a dry acid (like cream of tartar), so moisture alone starts the reaction. Baking soda needs both moisture and a separate acid like buttermilk or cocoa.`
+      },
+      {
+        topic: `Clue 5 · Choosing the Right Fat`,
+        question: `In the Muffin Method, why can't liquid oil or melted butter create flaky layers like a biscuit?`,
+        options: [
+          `Liquid fat freezes in the oven`,
+          `Liquid fat mixes evenly and coats flour lightly, so it cannot stay in solid chunks or hold air`,
+          `Liquid fat turns into baking soda when heated`,
+          `Liquid fat makes the dough too stiff to pour`
+        ],
+        correct: 1,
+        explain: `Because liquid fat has no solid shape, it cannot separate dough into physical layers or hold trapped air bubbles. Instead, it coats flour to limit gluten and relies on chemical leaveners to rise.`
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+
+    let appState = {
+      labMethod: `muffin`,
+      labStage: `bowl`,
+      stepMethod: `muffin`,
+      stepIndex: 0,
+      mistakeIndex: 0,
+      quizIndex: 0,
+      quizAnswers: {} // { "0": 1, "1": 2, ... }
+    };
+
+    // =========================================================================
+    // SVG SCHEMATIC RENDERER (Crisp Moderne Spot-Ink Diagrams)
+    // =========================================================================
+
+    function renderLabSvg(method, stage) {
+      const container = document.getElementById(`lab-svg-container`);
+      if (!container) return;
+
+      const isOven = stage === `oven`;
+      let svgContent = ``;
+
+      if (method === `muffin`) {
+        if (!isOven) {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Muffin batter inside bowl showing liquid oil droplets, short gluten strands, and lumpy flour clusters">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#2b2a26" stroke-width="2"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#55524a">MUFFIN BATTER · LUMPY &amp; LOW GLUTEN</text>
+              <!-- Flour lumps -->
+              <circle cx="95" cy="112" r="32" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <circle cx="215" cy="95" r="24" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <circle cx="315" cy="128" r="29" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <!-- Liquid fat coating arcs (mustard) -->
+              <path d="M58 100 Q95 66 132 100" fill="none" stroke="#a87710" stroke-width="5" stroke-linecap="round"/>
+              <path d="M185 110 Q215 130 245 106" fill="none" stroke="#a87710" stroke-width="5" stroke-linecap="round"/>
+              <path d="M285 112 Q318 85 346 116" fill="none" stroke="#a87710" stroke-width="5" stroke-linecap="round"/>
+              <!-- Scattered oil droplets -->
+              <circle cx="152" cy="155" r="9" fill="#e0a526" stroke="#2b2a26" stroke-width="1.5"/>
+              <circle cx="258" cy="166" r="11" fill="#e0a526" stroke="#2b2a26" stroke-width="1.5"/>
+              <circle cx="155" cy="68" r="7" fill="#e0a526" stroke="#2b2a26" stroke-width="1.5"/>
+              <!-- Short broken gluten lines -->
+              <path d="M126 150 L142 142" stroke="#1f6f6b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M238 140 L254 134" stroke="#1f6f6b" stroke-width="3" stroke-linecap="round"/>
+              <!-- Legend -->
+              <circle cx="32" cy="196" r="6" fill="#e0a526" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="44" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Liquid Fat</text>
+              <circle cx="132" cy="196" r="6" fill="#e9dcc0" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="144" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Soft Flour Lump</text>
+              <line x1="255" y1="196" x2="275" y2="196" stroke="#1f6f6b" stroke-width="3" stroke-linecap="round"/>
+              <text x="282" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Short Gluten</text>
+            </svg>`;
+        } else {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Muffin baking in 400 degree oven showing chemical carbon dioxide bubbles lifting tender open crumb">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#ad431b" stroke-width="2.5"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#ad431b">400°F OVEN · CHEMICAL GAS LIFT</text>
+              <!-- Muffin dome silhouette -->
+              <path d="M110 175 L125 112 C130 62 290 62 295 112 L310 175 Z" fill="#e0cfaa" stroke="#2b2a26" stroke-width="2.5"/>
+              <!-- Open irregular CO2 gas bubbles expanding -->
+              <circle cx="165" cy="126" r="14" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <circle cx="212" cy="102" r="18" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <circle cx="254" cy="132" r="12" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <circle cx="192" cy="148" r="10" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <circle cx="236" cy="152" r="8" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <!-- Upward lift arrows -->
+              <path d="M210 66 L210 44 M203 51 L210 44 L217 51" fill="none" stroke="#ad431b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M155 76 L155 56 M149 62 L155 56 L161 62" fill="none" stroke="#ad431b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M265 76 L265 56 M259 62 L265 56 L271 62" fill="none" stroke="#ad431b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Legend -->
+              <circle cx="32" cy="198" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <text x="45" y="202" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">CO₂ Gas Bubbles (Baking Powder/Soda)</text>
+              <text x="275" y="202" font-family="Lexend, sans-serif" font-size="11" font-weight="600" fill="#ad431b">Open, Tender Crumb</text>
+            </svg>`;
+        }
+      } else if (method === `biscuit`) {
+        if (!isOven) {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Biscuit dough in bowl showing cold solid pea-sized butter chunks layered between sheets of flour dough">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#2b2a26" stroke-width="2"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#55524a">BISCUIT DOUGH · COLD SOLID BUTTER CHUNKS</text>
+              <!-- Dough layers -->
+              <rect x="52" y="62" width="316" height="22" rx="10" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="52" y="102" width="316" height="22" rx="10" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="52" y="142" width="316" height="22" rx="10" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2"/>
+              <!-- Solid cold butter chunks wedged between layers -->
+              <rect x="82" y="83" width="42" height="19" rx="5" fill="#e0a526" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="188" y="83" width="54" height="19" rx="5" fill="#e0a526" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="292" y="83" width="38" height="19" rx="5" fill="#e0a526" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="128" y="123" width="48" height="19" rx="5" fill="#e0a526" stroke="#2b2a26" stroke-width="2"/>
+              <rect x="242" y="123" width="52" height="19" rx="5" fill="#e0a526" stroke="#2b2a26" stroke-width="2"/>
+              <!-- Legend -->
+              <rect x="24" y="188" width="22" height="14" rx="4" fill="#e0a526" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="54" y="199" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Cold Solid Butter Bits</text>
+              <rect x="208" y="188" width="22" height="14" rx="6" fill="#e9dcc0" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="238" y="199" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Flour Dough Sheets</text>
+            </svg>`;
+        } else {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Biscuit baking in 400 degree oven showing steam pockets pushing dough layers apart into tall flakes">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#ad431b" stroke-width="2.5"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#ad431b">400°F OVEN · STEAM PUSHES LAYERS APART</text>
+              <!-- Separated flaky layers -->
+              <path d="M72 74 Q210 56 348 74 L348 90 Q210 74 72 90 Z" fill="#e0cfaa" stroke="#2b2a26" stroke-width="2"/>
+              <path d="M72 114 Q210 100 348 114 L348 130 Q210 116 72 130 Z" fill="#e0cfaa" stroke="#2b2a26" stroke-width="2"/>
+              <path d="M72 154 Q210 144 348 154 L348 170 Q210 160 72 170 Z" fill="#e0cfaa" stroke="#2b2a26" stroke-width="2"/>
+              <!-- Steam pockets expanding between layers -->
+              <ellipse cx="135" cy="96" rx="28" ry="11" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <ellipse cx="265" cy="96" rx="34" ry="11" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <ellipse cx="195" cy="136" rx="36" ry="11" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="2"/>
+              <!-- Steam push arrows -->
+              <path d="M210 52 L210 38 M204 44 L210 38 L216 44" fill="none" stroke="#ad431b" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Legend -->
+              <ellipse cx="34" cy="196" rx="10" ry="6" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <text x="52" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Expanding Steam Pockets</text>
+              <text x="246" y="200" font-family="Lexend, sans-serif" font-size="11" font-weight="600" fill="#ad431b">Tall, Flaky Layers</text>
+            </svg>`;
+        }
+      } else {
+        if (!isOven) {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Creaming method in bowl showing soft plastic butter wrapping around sharp sugar crystals to trap tiny air bubbles">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#2b2a26" stroke-width="2"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#55524a">CREAMED BUTTER · TRAPPED AIR POCKETS</text>
+              <!-- Soft butter cloud -->
+              <rect x="44" y="54" width="332" height="114" rx="28" fill="#e0a526" fill-opacity="0.55" stroke="#2b2a26" stroke-width="2"/>
+              <!-- Sharp sugar diamonds + tiny trapped air bubbles -->
+              <polygon points="102,86 112,96 102,106 92,96" fill="#fbf6ea" stroke="#2b2a26" stroke-width="1.5"/>
+              <circle cx="122" cy="96" r="8" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="84" cy="112" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+
+              <polygon points="196,112 206,122 196,132 186,122" fill="#fbf6ea" stroke="#2b2a26" stroke-width="1.5"/>
+              <circle cx="176" cy="120" r="8" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="216" cy="128" r="9" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="204" cy="92" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+
+              <polygon points="295,88 305,98 295,108 285,98" fill="#fbf6ea" stroke="#2b2a26" stroke-width="1.5"/>
+              <circle cx="315" cy="98" r="8" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="275" cy="124" r="9" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="332" cy="134" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <circle cx="142" cy="138" r="8" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <!-- Legend -->
+              <polygon points="30,190 36,196 30,202 24,196" fill="#fbf6ea" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="44" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Sugar Crystal</text>
+              <circle cx="148" cy="196" r="6" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.8"/>
+              <text x="160" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Trapped Air Bubble</text>
+              <rect x="292" y="190" width="16" height="12" rx="4" fill="#e0a526" fill-opacity="0.65" stroke="#2b2a26" stroke-width="1.5"/>
+              <text x="314" y="200" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Soft Fat</text>
+            </svg>`;
+        } else {
+          svgContent = `
+            <svg viewBox="0 0 420 230" role="img" aria-label="Cake baking in 400 degree oven showing thousands of small air cells expanding evenly into a fine velvety crumb">
+              <rect x="8" y="8" width="404" height="214" rx="18" fill="#fbf6ea" stroke="#ad431b" stroke-width="2.5"/>
+              <text x="24" y="34" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#ad431b">400°F OVEN · EVEN, FINE VELVETY RISE</text>
+              <!-- Even cake sponge silhouette -->
+              <path d="M72 172 L72 90 Q210 68 348 90 L348 172 Z" fill="#e9dcc0" stroke="#2b2a26" stroke-width="2.5"/>
+              <!-- Uniform fine grid of small air pockets -->
+              <circle cx="108" cy="115" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="142" cy="108" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="176" cy="112" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="210" cy="106" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="244" cy="112" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="278" cy="108" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="312" cy="115" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="124" cy="142" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="158" cy="145" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="192" cy="142" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="228" cy="144" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="262" cy="142" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <circle cx="296" cy="145" r="7" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <!-- Lift arrows -->
+              <path d="M140 66 L140 48 M134 54 L140 48 L146 54" fill="none" stroke="#ad431b" stroke-width="2" stroke-linecap="round"/>
+              <path d="M210 62 L210 44 M204 50 L210 44 L216 50" fill="none" stroke="#ad431b" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M280 66 L280 48 M274 54 L280 48 L286 54" fill="none" stroke="#ad431b" stroke-width="2" stroke-linecap="round"/>
+              <!-- Legend -->
+              <circle cx="32" cy="198" r="6" fill="#bcd9d2" stroke="#1f6f6b" stroke-width="1.5"/>
+              <text x="44" y="202" font-family="Lexend, sans-serif" font-size="11" fill="#2b2a26">Evenly Expanded Air + CO₂ Cells</text>
+              <text x="266" y="202" font-family="Lexend, sans-serif" font-size="11" font-weight="600" fill="#ad431b">Fine, Velvety Crumb</text>
+            </svg>`;
+        }
+      }
+
+      container.innerHTML = svgContent;
+    }
+
+    // =========================================================================
+    // INTERACTIVE 1: FAT-STATE LAB HANDLERS
+    // =========================================================================
+
+    function setLabMethod(method) {
+      appState.labMethod = method;
+      renderLab();
+      saveState();
+    }
+
+    function setLabStage(stage) {
+      appState.labStage = stage;
+      renderLab();
+      saveState();
+    }
+
+    function renderLab() {
+      const m = appState.labMethod;
+      const s = appState.labStage;
+
+      const modeIds = [`muffin`, `biscuit`, `creaming`, `all`];
+      modeIds.forEach(function (id) {
+        const btn = document.getElementById(`btn-mode-` + id);
+        if (btn) btn.classList.toggle(`is-active`, id === m);
+      });
+
+      const singleView = document.getElementById(`lab-single-view`);
+      const compareView = document.getElementById(`lab-compare-view`);
+      const stageWrap = document.getElementById(`stage-toggle-wrap`);
+
+      if (m === `all`) {
+        if (singleView) singleView.hidden = true;
+        if (compareView) compareView.hidden = false;
+        if (stageWrap) stageWrap.style.visibility = `hidden`;
+        return;
+      }
+
+      if (singleView) singleView.hidden = false;
+      if (compareView) compareView.hidden = true;
+      if (stageWrap) stageWrap.style.visibility = `visible`;
+
+      const bowlBtn = document.getElementById(`btn-stage-bowl`);
+      const ovenBtn = document.getElementById(`btn-stage-oven`);
+      if (bowlBtn) {
+        bowlBtn.className = s === `bowl` ? `btn btn-primary` : `btn btn-tertiary`;
+      }
+      if (ovenBtn) {
+        ovenBtn.className = s === `oven` ? `btn btn-secondary` : `btn btn-tertiary`;
+      }
+
+      const data = LAB_METHODS[m] || LAB_METHODS.muffin;
+
+      const vizBadge = document.getElementById(`lab-viz-badge`);
+      const fatTemp = document.getElementById(`lab-fat-temp`);
+      const vizCaption = document.getElementById(`lab-viz-caption`);
+      const heading = document.getElementById(`lab-method-heading`);
+      const summary = document.getElementById(`lab-method-summary`);
+      const textureText = document.getElementById(`lab-texture-text`);
+
+      if (vizBadge) {
+        vizBadge.textContent = s === `oven` ? `400°F Oven Micro-View` : `Bowl Micro-View`;
+        vizBadge.className = s === `oven` ? `chip chip-orange` : `chip`;
+      }
+      if (fatTemp) fatTemp.textContent = data.fatTemp;
+      if (vizCaption) vizCaption.textContent = s === `oven` ? data.ovenCaption : data.bowlCaption;
+      if (heading) heading.textContent = data.title;
+      if (summary) summary.textContent = data.summary;
+      if (textureText) textureText.textContent = data.texture;
+
+      const gBar = document.getElementById(`meter-gluten-bar`);
+      const gLbl = document.getElementById(`meter-gluten-label`);
+      const aBar = document.getElementById(`meter-air-bar`);
+      const aLbl = document.getElementById(`meter-air-label`);
+      const lBar = document.getElementById(`meter-layers-bar`);
+      const lLbl = document.getElementById(`meter-layers-label`);
+
+      if (gBar) gBar.style.width = data.glutenPct + `%`;
+      if (gLbl) gLbl.textContent = data.glutenLabel;
+      if (aBar) aBar.style.width = data.airPct + `%`;
+      if (aLbl) aLbl.textContent = data.airLabel;
+      if (lBar) lBar.style.width = data.layersPct + `%`;
+      if (lLbl) lLbl.textContent = data.layersLabel;
+
+      renderLabSvg(m, s);
+    }
+
+    // =========================================================================
+    // INTERACTIVE 2: STEP-BY-STEP MIXING ORDER
+    // =========================================================================
+
+    function selectStepMethod(method) {
+      appState.stepMethod = method;
+      appState.stepIndex = 0;
+      renderSteps();
+      saveState();
+    }
+
+    function selectStepIndex(idx) {
+      appState.stepIndex = idx;
+      renderSteps();
+      saveState();
+    }
+
+    function renderSteps() {
+      const m = appState.stepMethod;
+      const idx = appState.stepIndex;
+      const info = STEP_DATA[m] || STEP_DATA.muffin;
+
+      [`muffin`, `biscuit`, `creaming`].forEach(function (id) {
+        const tab = document.getElementById(`step-tab-` + id);
+        if (tab) tab.classList.toggle(`is-active`, id === m);
+        const row = document.getElementById(`row-` + id);
+        if (row) row.classList.toggle(`is-highlighted`, id === m);
+      });
+
+      const titleEl = document.getElementById(`step-method-title`);
+      const cueEl = document.getElementById(`step-stop-cue`);
+      const trackEl = document.getElementById(`steps-track`);
+      const detailLbl = document.getElementById(`step-detail-label`);
+      const detailTxt = document.getElementById(`step-detail-text`);
+
+      if (titleEl) titleEl.textContent = info.title;
+      if (cueEl) cueEl.textContent = info.stopCue;
+
+      if (trackEl) {
+        trackEl.innerHTML = info.steps.map(function (st, i) {
+          const activeClass = i === idx ? ` is-current` : ``;
+          return `
+            <button type="button" class="step-card` + activeClass + `" onclick="selectStepIndex(` + i + `)">
+              <span class="section-label">` + st.num + `</span>
+              <strong>` + st.short + `</strong>
+            </button>`;
+        }).join(``);
+      }
+
+      const activeStep = info.steps[idx] || info.steps[0];
+      if (detailLbl) detailLbl.textContent = activeStep.num + ` · ` + activeStep.short;
+      if (detailTxt) detailTxt.textContent = activeStep.detail;
+    }
+
+    // =========================================================================
+    // INTERACTIVE 3: KITCHEN MISTAKE TESTER
+    // =========================================================================
+
+    function selectMistake(index) {
+      appState.mistakeIndex = index;
+      renderMistake();
+      saveState();
+    }
+
+    function renderMistake() {
+      const idx = appState.mistakeIndex;
+      const m = MISTAKES[idx] || MISTAKES[0];
+
+      MISTAKES.forEach(function (_, i) {
+        const btn = document.getElementById(`m-btn-` + i);
+        if (btn) btn.classList.toggle(`is-active`, i === idx);
+      });
+
+      const tag = document.getElementById(`m-tag`);
+      const ref = document.getElementById(`m-method-ref`);
+      const title = document.getElementById(`m-title`);
+      const bowl = document.getElementById(`m-bowl`);
+      const oven = document.getElementById(`m-oven`);
+      const fix = document.getElementById(`m-fix`);
+
+      if (tag) tag.textContent = m.tag;
+      if (ref) ref.textContent = m.methodRef;
+      if (title) title.textContent = m.title;
+      if (bowl) bowl.textContent = m.bowl;
+      if (oven) oven.textContent = m.oven;
+      if (fix) fix.textContent = m.fix;
+    }
+
+    // =========================================================================
+    // INTERACTIVE 4: KITCHEN DETECTIVE QUIZ
+    // =========================================================================
+
+    function answerQuiz(optIdx) {
+      const qKey = String(appState.quizIndex);
+      appState.quizAnswers[qKey] = optIdx;
+      renderQuiz();
+      saveState();
+    }
+
+    function stepQuiz(delta) {
+      const next = appState.quizIndex + delta;
+      if (next < 0 || next >= QUIZ_QUESTIONS.length) return;
+      appState.quizIndex = next;
+      renderQuiz();
+      saveState();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reset Progress`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Progress`;
+      appState.quizIndex = 0;
+      appState.quizAnswers = {};
+      renderQuiz();
+      saveState();
+    }
+
+    function renderQuiz() {
+      const idx = appState.quizIndex;
+      const q = QUIZ_QUESTIONS[idx] || QUIZ_QUESTIONS[0];
+      const qKey = String(idx);
+      const chosen = appState.quizAnswers[qKey];
+      const hasAnswered = typeof chosen === `number`;
+
+      // Compute total score
+      let score = 0;
+      let answeredCount = 0;
+      QUIZ_QUESTIONS.forEach(function (item, i) {
+        const ans = appState.quizAnswers[String(i)];
+        if (typeof ans === `number`) {
+          answeredCount += 1;
+          if (ans === item.correct) score += 1;
+        }
+      });
+
+      const progChip = document.getElementById(`quiz-progress-chip`);
+      const scoreChip = document.getElementById(`quiz-score-chip`);
+      const topicEl = document.getElementById(`quiz-topic-label`);
+      const qText = document.getElementById(`quiz-question-text`);
+      const optGrid = document.getElementById(`quiz-options-grid`);
+      const fbBox = document.getElementById(`quiz-feedback-box`);
+      const fbTitle = document.getElementById(`quiz-feedback-title`);
+      const fbBody = document.getElementById(`quiz-feedback-body`);
+      const prevBtn = document.getElementById(`quiz-prev-btn`);
+      const nextBtn = document.getElementById(`quiz-next-btn`);
+      const statusEl = document.getElementById(`quiz-save-status`);
+
+      if (progChip) progChip.textContent = `Question ` + (idx + 1) + ` of ` + QUIZ_QUESTIONS.length;
+      if (scoreChip) scoreChip.textContent = `Score: ` + score + ` / ` + QUIZ_QUESTIONS.length;
+      if (topicEl) topicEl.textContent = q.topic;
+      if (qText) qText.textContent = q.question;
+
+      if (optGrid) {
+        optGrid.innerHTML = q.options.map(function (optText, i) {
+          let cls = `quiz-option`;
+          let mark = ``;
+          if (hasAnswered) {
+            if (i === q.correct) {
+              cls += ` is-correct`;
+              mark = `Correct`;
+            } else if (i === chosen) {
+              cls += ` is-wrong`;
+              mark = `Selected`;
+            }
+          }
+          return `
+            <button type="button" class="` + cls + `" onclick="answerQuiz(` + i + `)">
+              <span>` + optText + `</span>
+              ` + (mark ? `<span class="section-label">` + mark + `</span>` : ``) + `
+            </button>`;
+        }).join(``);
+      }
+
+      if (fbBox && fbTitle && fbBody) {
+        if (hasAnswered) {
+          fbBox.hidden = false;
+          const isRight = chosen === q.correct;
+          fbBox.className = `quiz-feedback ` + (isRight ? `is-right` : `is-wrong`);
+          fbTitle.textContent = isRight ? `Spot on!` : `Not quite—here is the science:`;
+          fbBody.textContent = q.explain;
+        } else {
+          fbBox.hidden = true;
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx >= QUIZ_QUESTIONS.length - 1;
+
+      if (statusEl) {
+        if (answeredCount === QUIZ_QUESTIONS.length) {
+          statusEl.textContent = `All ` + QUIZ_QUESTIONS.length + ` clues completed! Final score: ` + score + ` out of ` + QUIZ_QUESTIONS.length + `.`;
+        } else if (answeredCount > 0) {
+          statusEl.textContent = answeredCount + ` of ` + QUIZ_QUESTIONS.length + ` clues answered. Progress saved automatically.`;
+        } else {
+          statusEl.textContent = `Select an answer to check your understanding.`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // PERSISTENCE & INITIALIZATION
+    // =========================================================================
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        } else {
+          window.localStorage.setItem(`quickBreadsState`, JSON.stringify(appState));
+        }
+      } catch (err) {
+        // Ignore persistence errors silently in standalone previews
+      }
+    }
+
+    function initScrollReveals() {
+      const els = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        els.forEach(function (el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function (el) { observer.observe(el); });
+    }
+
+    async function initApp() {
+      try {
+        {
+          const saved = (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`)
+            ? await window.notebookAppApi.getAppState()
+            : JSON.parse(window.localStorage.getItem(`quickBreadsState`));
+          if (saved && typeof saved === `object`) {
+            if (saved.labMethod && (LAB_METHODS[saved.labMethod] || saved.labMethod === `all`)) {
+              appState.labMethod = saved.labMethod;
+            }
+            if (saved.labStage === `bowl` || saved.labStage === `oven`) {
+              appState.labStage = saved.labStage;
+            }
+            if (saved.stepMethod && STEP_DATA[saved.stepMethod]) {
+              appState.stepMethod = saved.stepMethod;
+            }
+            if (typeof saved.stepIndex === `number` && saved.stepIndex >= 0 && saved.stepIndex < 4) {
+              appState.stepIndex = saved.stepIndex;
+            }
+            if (typeof saved.mistakeIndex === `number` && saved.mistakeIndex >= 0 && saved.mistakeIndex < MISTAKES.length) {
+              appState.mistakeIndex = saved.mistakeIndex;
+            }
+            if (typeof saved.quizIndex === `number` && saved.quizIndex >= 0 && saved.quizIndex < QUIZ_QUESTIONS.length) {
+              appState.quizIndex = saved.quizIndex;
+            }
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) {
+              appState.quizAnswers = saved.quizAnswers;
+            }
+          }
+        }
+      } catch (err) {
+        // Fall back to default state
+      }
+
+      renderLab();
+      renderSteps();
+      renderMistake();
+      renderQuiz();
+      initScrollReveals();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
