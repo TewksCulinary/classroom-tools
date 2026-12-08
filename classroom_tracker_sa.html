@@ -1228,9 +1228,20 @@ function getSlotRange(scheduleType, slotNum, wave){
   return [parseClockStr(range[0]), parseClockStr(range[1])];
 }
 function getActiveSlotNow(scheduleType, wave, nowMin){
+  // The class changes at the ENDING bell of the previous period, not the
+  // starting bell of the next one -- so the passing-time gap between
+  // classes already shows the upcoming class, not the one that just let
+  // out. The very first period of the day is the one exception: with no
+  // earlier period to end, it still waits for its own start bell.
+  var slots = [];
   for(var s=1; s<=4; s++){
     var r = getSlotRange(scheduleType, s, wave);
-    if(r && nowMin>=r[0] && nowMin<r[1]) return s;
+    if(r) slots.push({slot:s, start:r[0], end:r[1]});
+  }
+  if(!slots.length) return null;
+  for(var i=0; i<slots.length; i++){
+    var windowStart = (i===0) ? slots[i].start : slots[i-1].end;
+    if(nowMin>=windowStart && nowMin<slots[i].end) return slots[i].slot;
   }
   return null;
 }
