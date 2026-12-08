@@ -255,6 +255,18 @@
       </div>
     </div>
 
+    <!-- Today's schedule -->
+    <div class="section">
+      <p class="sec-label" style="margin:0;">Today's schedule</p>
+      <p style="font-size:12px;color:#5F5E5A;margin-top:2px;" id="sched-status-line">&nbsp;</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button class="small-btn" id="sched-btn-auto" onclick="setScheduleOverride(null)">Automatic</button>
+        <button class="small-btn" id="sched-btn-assembly" onclick="setScheduleOverride('assembly')">Assembly today</button>
+        <button class="small-btn" id="sched-btn-advisory" onclick="setScheduleOverride('advisory')">Advisory today</button>
+        <button class="small-btn" id="sched-btn-manual" onclick="setScheduleOverride('manual')">I'll set it manually today</button>
+      </div>
+    </div>
+
     <!-- Kiosk control -->
     <div class="section">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -410,6 +422,21 @@
         <span class="slider-val" id="cfg-pc-lbl">1</span>
       </div>
       <button class="small-btn" style="margin-top:10px;" onclick="saveThresholds()">Save thresholds</button>
+    </div>
+
+    <!-- Class schedule (auto-detect) -->
+    <div class="section">
+      <p class="sec-label" style="margin-bottom:4px;">Class schedule (auto-detect)</p>
+      <p style="font-size:12px;color:#5F5E5A;margin-bottom:8px;">Automatically switch the active class (Tracker view + Kiosk) based on today's A/B day and the bell schedule, so you don't have to remember to change classes. Map each class to a period below in Update rosters.</p>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#2C2C2A;margin-bottom:10px;">
+        <input type="checkbox" id="cfg-sched-enabled" style="width:16px;height:16px;" /> Automatically switch classes
+      </label>
+      <p style="font-size:12px;color:#5F5E5A;margin-bottom:4px;">Your lunch:</p>
+      <select id="cfg-sched-lunch" style="border:1.5px solid #B4B2A9;border-radius:8px;padding:7px 10px;font-size:13px;background:#F1EFE8;color:#2C2C2A;margin-bottom:10px;">
+        <option value="1st">1st Lunch</option>
+        <option value="2nd">2nd Lunch</option>
+      </select>
+      <div><button class="small-btn" onclick="saveScheduleSettings()">Save schedule settings</button></div>
     </div>
 
     <!-- Add a class -->
@@ -1092,7 +1119,7 @@ var TYPE_LABEL  = {bathroom:'Bathroom',water:'Water fountain',other:'Other',abse
 var STATUS_CLASS= {notclockedin:'s-notclockedin',present:'s-present',absent:'s-absent',tardy:'s-tardy',bathroom:'s-bathroom',water:'s-water',other:'s-other',note:'s-note',alert:'s-alert'};
 var STATUS_LBL  = {notclockedin:'Not clocked in',present:'Present',absent:'Absent',tardy:'Tardy',bathroom:'Bathroom',water:'Water fountain',other:'Other',note:'Note',alert:'Out too long!'};
 
-var cfg = {classes:[],events:[],timeoutMins:7,passThreshold:5,passWindowDays:7};
+var cfg = {classes:[],events:[],timeoutMins:7,passThreshold:5,passWindowDays:7,schedule:{enabled:false,lunchWave:'2nd',override:null,overrideDate:null}};
 var noteLib = [];
 var destLib = [];
 var passData = {};
@@ -1117,6 +1144,161 @@ var kioskWaitlist = []; // [{name, turn}], mirrored from the kiosk's own in-memo
 var pickerPicked = {};     // pickerPicked[classId][dateKey] = [names already drawn this round]
 var archiveInProgress = false; // true while archiveOldPassData() is running -- pauses the normal sync/poll timers so they can't race its tab rewrite
 var archivedPassCache = null;  // lazily-loaded rows from the "passes_archive" tab, for Student Search; null until first load, reset to null whenever new data is archived
+
+
+// ============================================================
+// SCHEDULE AUTOMATION -- A/B day calendar + bell-schedule times,
+// used to auto-switch the active class (Tracker view + Kiosk) so
+// she doesn't have to remember to change classes by hand. Reynolds
+// HS 2026-2027 calendar, transcribed from her uploaded PDF. A date
+// missing from this map means "no school / not on the calendar" --
+// auto-detect simply does nothing that day, leaving manual controls
+// in charge, exactly like before this feature existed.
+// ============================================================
+var AB_CALENDAR = {
+  '2026-09-09':'A','2026-09-10':'B','2026-09-11':'A',
+  '2026-09-14':'B','2026-09-15':'A','2026-09-16':'B','2026-09-17':'A','2026-09-18':'B',
+  '2026-09-21':'A','2026-09-22':'B','2026-09-23':'A','2026-09-24':'B',
+  '2026-09-28':'A','2026-09-29':'B','2026-09-30':'A',
+  '2026-10-01':'B','2026-10-02':'A',
+  '2026-10-05':'B','2026-10-06':'A','2026-10-07':'B','2026-10-08':'A',
+  '2026-10-12':'B','2026-10-13':'A','2026-10-14':'B','2026-10-15':'A','2026-10-16':'B',
+  '2026-10-20':'A','2026-10-21':'B','2026-10-22':'A','2026-10-23':'B',
+  '2026-10-26':'A','2026-10-27':'B','2026-10-28':'A','2026-10-29':'B','2026-10-30':'A',
+  '2026-11-02':'B','2026-11-03':'A','2026-11-04':'B','2026-11-05':'A',
+  '2026-11-09':'B','2026-11-10':'A','2026-11-12':'B','2026-11-13':'A',
+  '2026-11-16':'B','2026-11-17':'A','2026-11-18':'B','2026-11-19':'A','2026-11-20':'B',
+  '2026-11-30':'A',
+  '2026-12-01':'B','2026-12-02':'A','2026-12-03':'B','2026-12-04':'A',
+  '2026-12-07':'B','2026-12-08':'A','2026-12-09':'B','2026-12-10':'A','2026-12-11':'B',
+  '2026-12-14':'A','2026-12-15':'B','2026-12-16':'A','2026-12-17':'B','2026-12-18':'A',
+  '2027-01-04':'B','2027-01-05':'A','2027-01-06':'B','2027-01-07':'A','2027-01-08':'B',
+  '2027-01-11':'B','2027-01-12':'A','2027-01-13':'B','2027-01-14':'A','2027-01-15':'B',
+  '2027-01-19':'B','2027-01-20':'A','2027-01-21':'B','2027-01-22':'A',
+  '2027-01-25':'B','2027-01-26':'A','2027-01-27':'B','2027-01-28':'A','2027-01-29':'A',
+  '2027-02-02':'B','2027-02-03':'A','2027-02-04':'B','2027-02-05':'A',
+  '2027-02-08':'B','2027-02-09':'A','2027-02-10':'B','2027-02-11':'A','2027-02-12':'B',
+  '2027-02-16':'A','2027-02-17':'B','2027-02-18':'A','2027-02-19':'B',
+  '2027-02-22':'A','2027-02-23':'B','2027-02-24':'A','2027-02-25':'B','2027-02-26':'A',
+  '2027-03-01':'B','2027-03-02':'A','2027-03-03':'B','2027-03-04':'A','2027-03-05':'B',
+  '2027-03-08':'A','2027-03-09':'B','2027-03-10':'A','2027-03-11':'B','2027-03-12':'A',
+  '2027-03-15':'B','2027-03-16':'A','2027-03-17':'B','2027-03-18':'A','2027-03-19':'B',
+  '2027-03-30':'A','2027-03-31':'B',
+  '2027-04-01':'A','2027-04-02':'B',
+  '2027-04-05':'A','2027-04-06':'B','2027-04-07':'A','2027-04-08':'B',
+  '2027-04-12':'A','2027-04-13':'B','2027-04-14':'A','2027-04-15':'B','2027-04-16':'A',
+  '2027-04-20':'B','2027-04-21':'A','2027-04-22':'B','2027-04-23':'A',
+  '2027-04-26':'B','2027-04-27':'A','2027-04-28':'B','2027-04-29':'A','2027-04-30':'B',
+  '2027-05-03':'A','2027-05-04':'B','2027-05-05':'A','2027-05-06':'B','2027-05-07':'A',
+  '2027-05-11':'B','2027-05-12':'A','2027-05-13':'B',
+  '2027-05-17':'A','2027-05-18':'B','2027-05-19':'A','2027-05-20':'B','2027-05-21':'A',
+  '2027-05-24':'B','2027-05-25':'A','2027-05-26':'B','2027-05-27':'A','2027-05-28':'B',
+  '2027-06-01':'A','2027-06-02':'B','2027-06-03':'A','2027-06-04':'B',
+  '2027-06-07':'A','2027-06-08':'B','2027-06-09':'A','2027-06-10':'B','2027-06-11':'A',
+  '2027-06-14':'B','2027-06-15':'B'
+};
+
+// Bell-schedule time tables. Period 3/7 (and, on Assembly days, period
+// 4/8 too) has two different time ranges depending on which lunch wave
+// a class is in -- she has 2nd lunch, so her Period 3/7 runs BEFORE
+// lunch, then Period 4/8 after. Times are exactly as printed on the
+// district's Bell Schedule handout.
+var BELL_SCHEDULES_RAW = {
+  regular:   {1:['8:45a','10:15a'], 2:['10:23a','11:53a'], '3_1st':['12:33p','2:03p'],  '3_2nd':['12:01p','1:31p'], 4:['2:11p','3:45p']},
+  lateStart: {1:['9:55a','11:05a'], 2:['11:13a','12:23p'], '3_1st':['1:03p','2:13p'],   '3_2nd':['12:31p','1:41p'], 4:['2:11p','3:45p']},
+  assembly:  {1:['8:45a','10:06a'], 2:['10:14a','11:35a'], '3_1st':['12:15p','1:36p'],  '3_2nd':['11:43a','1:04p'], '4_1st':['2:24p','3:45p'], '4_2nd':['1:44p','3:05p']},
+  advisory:  {1:['8:45a','10:08a'], 2:['10:16a','11:39a'], '3_1st':['12:19p','1:42p'],  '3_2nd':['11:47a','1:10p'], 4:['1:50p','3:45p']}
+};
+var SCHED_TYPE_LABEL = {regular:'Regular schedule', lateStart:'Monday late start', assembly:'Assembly schedule', advisory:'Advisory schedule'};
+
+function parseClockStr(s){
+  var m = /^(\d{1,2}):(\d{2})([ap])$/.exec(s);
+  if(!m) return null;
+  var h=parseInt(m[1],10), min=parseInt(m[2],10);
+  if(m[3]==='p' && h!==12) h+=12;
+  if(m[3]==='a' && h===12) h=0;
+  return h*60+min;
+}
+function getSlotRange(scheduleType, slotNum, wave){
+  var sched = BELL_SCHEDULES_RAW[scheduleType]; if(!sched) return null;
+  var key = slotNum;
+  if(slotNum===3) key = (wave==='1st') ? '3_1st' : '3_2nd';
+  if(slotNum===4 && scheduleType==='assembly') key = (wave==='1st') ? '4_1st' : '4_2nd';
+  var range = sched[key]; if(!range) return null;
+  return [parseClockStr(range[0]), parseClockStr(range[1])];
+}
+function getActiveSlotNow(scheduleType, wave, nowMin){
+  for(var s=1; s<=4; s++){
+    var r = getSlotRange(scheduleType, s, wave);
+    if(r && nowMin>=r[0] && nowMin<r[1]) return s;
+  }
+  return null;
+}
+function localDateKey(d){
+  d = d||new Date();
+  var pad=function(n){return String(n).padStart(2,'0');};
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function nowMinutesLocal(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
+function todaysDayLetter(){ return AB_CALENDAR[localDateKey()] || null; }
+function todaysScheduleType(){
+  var today = localDateKey();
+  if(cfg.schedule && cfg.schedule.override && cfg.schedule.overrideDate===today) return cfg.schedule.override;
+  return (new Date().getDay()===1) ? 'lateStart' : 'regular';
+}
+function highlightSchedBtn(id, on){
+  var b=document.getElementById(id); if(!b) return;
+  b.style.background = on ? '#185FA5' : '';
+  b.style.color = on ? '#ffffff' : '';
+  b.style.borderColor = on ? '#185FA5' : '';
+}
+function updateScheduleStatusLine(){
+  var el=document.getElementById('sched-status-line');
+  var today = localDateKey();
+  var ov = (cfg.schedule && cfg.schedule.override && cfg.schedule.overrideDate===today) ? cfg.schedule.override : null;
+  ['sched-btn-auto','sched-btn-assembly','sched-btn-advisory','sched-btn-manual'].forEach(function(id){highlightSchedBtn(id,false);});
+  highlightSchedBtn(ov==='assembly'?'sched-btn-assembly':(ov==='advisory'?'sched-btn-advisory':(ov==='manual'?'sched-btn-manual':'sched-btn-auto')), true);
+  if(!el) return;
+  if(!cfg.schedule || !cfg.schedule.enabled){ el.textContent='Off — switch classes manually below.'; return; }
+  if(ov==='manual'){ el.textContent='Manual for today — switch classes yourself below.'; return; }
+  var letter = todaysDayLetter();
+  if(!letter){ el.textContent='No school today (or not on the calendar) — switch manually if needed.'; return; }
+  var type = todaysScheduleType();
+  var typeLabel = SCHED_TYPE_LABEL[type] || type;
+  var wave = cfg.schedule.lunchWave || '2nd';
+  var slot = getActiveSlotNow(type, wave, nowMinutesLocal());
+  if(!slot){ el.textContent = letter+'-Day · '+typeLabel+' · between periods right now'; return; }
+  var period = (letter==='A') ? slot : slot+4;
+  var cls = cfg.classes.find(function(c){ return c.period===period; });
+  el.textContent = letter+'-Day · '+typeLabel+' · Period '+period+(cls ? (' — '+cls.name) : ' — no class mapped to this period');
+}
+function autoApplySchedule(){
+  updateScheduleStatusLine();
+  if(!cfg.schedule || !cfg.schedule.enabled) return;
+  var today = localDateKey();
+  if(cfg.schedule.override==='manual' && cfg.schedule.overrideDate===today) return;
+  var letter = todaysDayLetter();
+  if(!letter) return;
+  var type = todaysScheduleType();
+  var wave = cfg.schedule.lunchWave || '2nd';
+  var slot = getActiveSlotNow(type, wave, nowMinutesLocal());
+  if(!slot) return;
+  var period = (letter==='A') ? slot : slot+4;
+  var cls = cfg.classes.find(function(c){ return c.period===period; });
+  if(!cls) return;
+  var changed = false;
+  if(activeClassId !== cls.id){ activeClassId = cls.id; changed = true; }
+  if(kioskActiveClassId !== cls.id || kioskMode !== 'class'){ kioskActiveClassId = cls.id; kioskMode = 'class'; changed = true; }
+  if(changed){ save(); renderAll(); updateKioskLabel(); }
+}
+function setScheduleOverride(type){
+  if(!cfg.schedule) cfg.schedule={enabled:false,lunchWave:'2nd',override:null,overrideDate:null};
+  cfg.schedule.override = type;
+  cfg.schedule.overrideDate = localDateKey();
+  save();
+  updateScheduleStatusLine();
+  autoApplySchedule();
+}
 
 // ============================================================
 // LOCAL STORAGE
@@ -1145,6 +1327,7 @@ function loadStorage() {
     var ed=localStorage.getItem('ct_event_data');
     if(c) cfg=JSON.parse(c);
     if(!cfg.events) cfg.events=[];
+    if(!cfg.schedule) cfg.schedule={enabled:false,lunchWave:'2nd',override:null,overrideDate:null};
     if(cfg.kioskPassCap) kioskPassCap=cfg.kioskPassCap;
     if(d) passData=JSON.parse(d);
     if(n) noteLib=JSON.parse(n);
@@ -1254,7 +1437,7 @@ function saveSetup(){
     var raw=(document.getElementById('sr-'+i)||{}).value||'';
     var id=uid();
     if(!passData[id])passData[id]={};if(!watchList[id])watchList[id]=new Set();
-    cfg.classes.push({id:id,name:name,students:raw.trim()?parseNames(raw.trim()):[]});
+    cfg.classes.push({id:id,name:name,students:raw.trim()?parseNames(raw.trim()):[],period:null});
   }
   cfg.timeoutMins=parseInt(document.getElementById('s-timeout').value);
   cfg.passThreshold=parseInt(document.getElementById('s-pass-thresh').value);
@@ -1267,6 +1450,7 @@ function saveSetup(){
 // ============================================================
 function launchTracker(){
   showPhase('phase-tracker');startTicker();renderAll();updateKioskLabel();
+  autoApplySchedule();
   if(SHEET_ID){setSyncStatus('syncing','Connecting...');syncToSheets();startSyncInterval();}
 }
 
@@ -1528,7 +1712,7 @@ function submitNote(){
   addNoteEntry(activeClassId,actionStudent,text);inp.value='';closePanel();renderAll();
 }
 
-function startTicker(){if(tickerInterval)clearInterval(tickerInterval);tickerInterval=setInterval(function(){renderGrid();renderSummary();if((cfg.events||[]).length)renderEventGrid();},5000);}
+function startTicker(){if(tickerInterval)clearInterval(tickerInterval);tickerInterval=setInterval(function(){renderGrid();renderSummary();if((cfg.events||[]).length)renderEventGrid();autoApplySchedule();},5000);}
 function newDay(){if(!confirm('Start a new day? Today\'s data is saved to history.'))return;renderAll();}
 
 function showSearch(){showPhase('phase-search');document.getElementById('search-input').value='';document.getElementById('search-results').innerHTML='';loadArchivedPasses().then(function(){var inp=document.getElementById('search-input');if(inp&&inp.value.trim().length>=2)runSearch();});setTimeout(function(){document.getElementById('search-input').focus();},80);}
@@ -1770,6 +1954,9 @@ function goToSettings(){
   document.getElementById('cfg-timeout').value=cfg.timeoutMins;document.getElementById('cfg-to-lbl').textContent=cfg.timeoutMins+' min';
   document.getElementById('cfg-pass-cap').value=kioskPassCap;document.getElementById('cfg-pc-lbl').textContent=kioskPassCap;
   document.getElementById('connected-sheet-id').textContent=SHEET_ID||'none';
+  if(!cfg.schedule) cfg.schedule={enabled:false,lunchWave:'2nd',override:null,overrideDate:null};
+  var cse=document.getElementById('cfg-sched-enabled');if(cse)cse.checked=!!cfg.schedule.enabled;
+  var csl=document.getElementById('cfg-sched-lunch');if(csl)csl.value=cfg.schedule.lunchWave||'2nd';
   renderCfgNoteLib();renderCfgDestLib();renderCfgRosters();renderCsvClassChecks();
   var today=new Date();var pad=function(n){return String(n).padStart(2,'0');};
   var fromEl=document.getElementById('csv-from');var toEl=document.getElementById('csv-to');
@@ -1777,14 +1964,16 @@ function goToSettings(){
   if(!toEl.value)toEl.value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
 }
 function saveThresholds(){cfg.passThreshold=parseInt(document.getElementById('cfg-pass-thresh').value);cfg.passWindowDays=parseInt(document.getElementById('cfg-pass-win').value);cfg.timeoutMins=parseInt(document.getElementById('cfg-timeout').value);kioskPassCap=parseInt(document.getElementById('cfg-pass-cap').value)||1;cfg.kioskPassCap=kioskPassCap;save();updateKioskLabel();alert('Saved!');}
+function saveScheduleSettings(){if(!cfg.schedule)cfg.schedule={enabled:false,lunchWave:'2nd',override:null,overrideDate:null};cfg.schedule.enabled=document.getElementById('cfg-sched-enabled').checked;cfg.schedule.lunchWave=document.getElementById('cfg-sched-lunch').value;save();updateScheduleStatusLine();autoApplySchedule();alert('Saved!');}
 function renderCfgNoteLib(){var el=document.getElementById('cfg-note-lib');if(!el)return;if(!noteLib.length){el.innerHTML='<p style="font-size:12px;color:#888780;">No saved notes yet.</p>';return;}el.innerHTML=noteLib.map(function(note,i){return'<span class="lib-chip lib-chip-note" style="cursor:default;">'+note+'<button class="chip-del" onclick="removeLibNote('+i+')">&times;</button></span>';}).join('');}
 function addLibNote(){var inp=document.getElementById('cfg-note-inp');var text=inp.value.trim();if(!text)return;if(noteLib.indexOf(text)===-1)noteLib.push(text);inp.value='';save();renderCfgNoteLib();}
 function removeLibNote(i){noteLib.splice(i,1);save();renderCfgNoteLib();}
 function renderCfgDestLib(){var el=document.getElementById('cfg-dest-lib');if(!el)return;if(!destLib.length){el.innerHTML='<p style="font-size:12px;color:#888780;">No saved destinations yet.</p>';return;}el.innerHTML=destLib.map(function(d,i){return'<span class="lib-chip lib-chip-dest" style="cursor:default;">'+d+'<button class="chip-del" onclick="removeLibDest('+i+')">&times;</button></span>';}).join('');}
 function addLibDest(){var inp=document.getElementById('cfg-dest-inp');var text=inp.value.trim();if(!text)return;if(destLib.indexOf(text)===-1)destLib.push(text);inp.value='';save();renderCfgDestLib();}
 function removeLibDest(i){destLib.splice(i,1);save();renderCfgDestLib();}
-function renderCfgRosters(){var el=document.getElementById('cfg-rosters');if(!el)return;el.innerHTML=cfg.classes.map(function(c){return'<div style="margin-bottom:12px;"><p style="font-size:13px;font-weight:600;color:#185FA5;margin-bottom:6px;">'+c.name+'</p><textarea id="cfgr-'+c.id+'" rows="4">'+((c.students||[]).join('\n'))+'</textarea></div>';}).join('');}
-function saveRosterUpdates(){cfg.classes.forEach(function(c){var ta=document.getElementById('cfgr-'+c.id);if(ta&&ta.value.trim())c.students=parseNames(ta.value.trim());});save();showPhase('phase-tracker');renderAll();}
+function periodOptionsHtml(selected){var html='<option value=""'+(!selected?' selected':'')+'>Not auto-mapped</option>';for(var p=1;p<=8;p++){html+='<option value="'+p+'"'+(selected===p?' selected':'')+'>Period '+p+'</option>';}return html;}
+function renderCfgRosters(){var el=document.getElementById('cfg-rosters');if(!el)return;el.innerHTML=cfg.classes.map(function(c){return'<div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;"><p style="font-size:13px;font-weight:600;color:#185FA5;margin:0;">'+c.name+'</p><label style="font-size:11px;color:#5F5E5A;display:flex;align-items:center;gap:4px;">Meets during<select id="cfgp-'+c.id+'" style="border:1.5px solid #B4B2A9;border-radius:6px;padding:4px 6px;font-size:12px;background:#F1EFE8;color:#2C2C2A;">'+periodOptionsHtml(c.period||null)+'</select></label></div><textarea id="cfgr-'+c.id+'" rows="4">'+((c.students||[]).join('\n'))+'</textarea></div>';}).join('');}
+function saveRosterUpdates(){cfg.classes.forEach(function(c){var ta=document.getElementById('cfgr-'+c.id);if(ta&&ta.value.trim())c.students=parseNames(ta.value.trim());var sel=document.getElementById('cfgp-'+c.id);if(sel){c.period=sel.value?parseInt(sel.value,10):null;}});save();showPhase('phase-tracker');renderAll();autoApplySchedule();}
 function addNewClass(){
   var nameEl=document.getElementById('newclass-name');
   var name=nameEl.value.trim();
@@ -1794,7 +1983,7 @@ function addNewClass(){
   var id=uid();
   if(!passData[id])passData[id]={};
   if(!watchList[id])watchList[id]=new Set();
-  cfg.classes.push({id:id,name:name,students:raw.trim()?parseNames(raw.trim()):[]});
+  cfg.classes.push({id:id,name:name,students:raw.trim()?parseNames(raw.trim()):[],period:null});
   save();
   nameEl.value='';
   if(rosterEl)rosterEl.value='';
@@ -1808,7 +1997,7 @@ function clearAllHistory(){if(!confirm('Clear ALL history? Cannot be undone.'))r
 function resetEverything(){
   if(!confirm('Full reset - delete all data?'))return;
   ['ct_cfg','ct_data','ct_notes','ct_dests','ct_watch','ct_sheet_id','ct_event_data','ct_picker'].forEach(function(k){localStorage.removeItem(k);});
-  cfg={classes:[],events:[],timeoutMins:7,passThreshold:5,passWindowDays:7};passData={};noteLib=[];destLib=[];labHistory={};watchList={};eventData={};pickerPicked={};
+  cfg={classes:[],events:[],timeoutMins:7,passThreshold:5,passWindowDays:7,schedule:{enabled:false,lunchWave:'2nd',override:null,overrideDate:null}};passData={};noteLib=[];destLib=[];labHistory={};watchList={};eventData={};pickerPicked={};
   activeClassId=null;activeEventId=null;absentMode=false;pendingCount=0;SHEET_ID='';kioskActiveClassId=null;kioskMode='class';kioskEventId=null;kioskPassCap=1;kioskWaitlist=[];
   document.querySelectorAll('.num-btn').forEach(function(b){b.classList.remove('active');});
   ['s-names','s-rosters','s-thresholds'].forEach(function(id){document.getElementById(id).style.display='none';});
