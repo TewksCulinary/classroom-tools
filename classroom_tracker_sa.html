@@ -259,7 +259,7 @@
     <div class="section">
       <p class="sec-label" style="margin:0;">Today's schedule</p>
       <p style="font-size:12px;color:#5F5E5A;margin-top:2px;" id="sched-status-line">&nbsp;</p>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;" id="sched-btn-row">
         <button class="small-btn" id="sched-btn-auto" onclick="setScheduleOverride(null)">Automatic</button>
         <button class="small-btn" id="sched-btn-assembly" onclick="setScheduleOverride('assembly')">Assembly today</button>
         <button class="small-btn" id="sched-btn-advisory" onclick="setScheduleOverride('advisory')">Advisory today</button>
@@ -1257,7 +1257,12 @@ function updateScheduleStatusLine(){
   var today = localDateKey();
   var ov = (cfg.schedule && cfg.schedule.override && cfg.schedule.overrideDate===today) ? cfg.schedule.override : null;
   ['sched-btn-auto','sched-btn-assembly','sched-btn-advisory','sched-btn-manual'].forEach(function(id){highlightSchedBtn(id,false);});
-  highlightSchedBtn(ov==='assembly'?'sched-btn-assembly':(ov==='advisory'?'sched-btn-advisory':(ov==='manual'?'sched-btn-manual':'sched-btn-auto')), true);
+  var schedOn = !!(cfg.schedule && cfg.schedule.enabled);
+  var row = document.getElementById('sched-btn-row');
+  if(row) row.style.opacity = schedOn ? '1' : '0.45';
+  if(schedOn){
+    highlightSchedBtn(ov==='assembly'?'sched-btn-assembly':(ov==='advisory'?'sched-btn-advisory':(ov==='manual'?'sched-btn-manual':'sched-btn-auto')), true);
+  }
   if(!el) return;
   if(!cfg.schedule || !cfg.schedule.enabled){ el.textContent='Off — switch classes manually below.'; return; }
   if(ov==='manual'){ el.textContent='Manual for today — switch classes yourself below.'; return; }
