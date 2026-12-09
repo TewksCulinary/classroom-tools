@@ -1227,12 +1227,17 @@ function getSlotRange(scheduleType, slotNum, wave){
   var range = sched[key]; if(!range) return null;
   return [parseClockStr(range[0]), parseClockStr(range[1])];
 }
+// Students start trickling in this many minutes before the first bell of
+// the day (period 1/5) -- give that one period an early head start since
+// it has no earlier period's ending bell to switch on instead.
+var FIRST_PERIOD_EARLY_MIN = 20;
 function getActiveSlotNow(scheduleType, wave, nowMin){
   // The class changes at the ENDING bell of the previous period, not the
   // starting bell of the next one -- so the passing-time gap between
   // classes already shows the upcoming class, not the one that just let
   // out. The very first period of the day is the one exception: with no
-  // earlier period to end, it still waits for its own start bell.
+  // earlier period to end, it instead gets a fixed early-arrival window
+  // before its own start bell (see FIRST_PERIOD_EARLY_MIN above).
   var slots = [];
   for(var s=1; s<=4; s++){
     var r = getSlotRange(scheduleType, s, wave);
@@ -1240,7 +1245,7 @@ function getActiveSlotNow(scheduleType, wave, nowMin){
   }
   if(!slots.length) return null;
   for(var i=0; i<slots.length; i++){
-    var windowStart = (i===0) ? slots[i].start : slots[i-1].end;
+    var windowStart = (i===0) ? (slots[i].start - FIRST_PERIOD_EARLY_MIN) : slots[i-1].end;
     if(nowMin>=windowStart && nowMin<slots[i].end) return slots[i].slot;
   }
   return null;
@@ -1288,6 +1293,7 @@ function updateScheduleStatusLine(){
   var cls = cfg.classes.find(function(c){ return c.period===period; });
   el.textContent = letter+'-Day · '+typeLabel+' · Period '+period+(cls ? (' — '+cls.name) : ' — no class mapped to this period');
 }
+var lastAutoScheduleClassId = null;
 function autoApplySchedule(){
   updateScheduleStatusLine();
   if(!cfg.schedule || !cfg.schedule.enabled) return;
@@ -1303,7 +1309,15 @@ function autoApplySchedule(){
   var cls = cfg.classes.find(function(c){ return c.period===period; });
   if(!cls) return;
   var changed = false;
-  if(activeClassId !== cls.id){ activeClassId = cls.id; changed = true; }
+  // The Kiosk always tracks the schedule live, every tick. The Tracker's
+  // own view only jumps to match it when the schedule has genuinely moved
+  // to a new class since the last check -- not on every 5s tick -- so a
+  // teacher manually browsing a different class tab (e.g. to catch up on
+  // attendance for an earlier period) isn't bounced back every few
+  // seconds. It still snaps to the new period the moment the bell changes.
+  var scheduleJustChanged = (cls.id !== lastAutoScheduleClassId);
+  lastAutoScheduleClassId = cls.id;
+  if(scheduleJustChanged && activeClassId !== cls.id){ activeClassId = cls.id; changed = true; }
   if(kioskActiveClassId !== cls.id || kioskMode !== 'class'){ kioskActiveClassId = cls.id; kioskMode = 'class'; changed = true; }
   if(changed){ save(); renderAll(); updateKioskLabel(); }
 }
